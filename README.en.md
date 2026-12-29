@@ -78,11 +78,11 @@ On modern heterogeneous CPUs (AMD single/dual-CCD 3D V-Cache and Intel 12th–15
 
 | Release Asset | Target Audience | Size | SHA-256 Checksum | Download |
 | :--- | :--- | :--- | :--- | :--- |
-| **ElkFlash Lite (Zero-Driver)** | Most competitive gamers (no startup UAC) | `73.03 MB` | `ad5bd7c389f30351dc1b1e9a11e07309bc7bf1e38a5b032a5364bc42bf610ad9` | [`ElkFlashLite-Portable-win-x64.zip`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/ElkFlashLite-Portable-win-x64.zip) |
+| **ElkFlash Lite (Zero-Driver)** | Most competitive gamers (no startup UAC) | `73.02 MB` | `667346b6c4dccded9a09ab4ef2aafa62ae93692a52505a199df2134dda1d6d11` | [`ElkFlashLite-Portable-win-x64.zip`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/ElkFlashLite-Portable-win-x64.zip) |
 | **ElkFlash Pro Installer** | Full hardware & benchmark workbench | `192.77 MB` | `3817f3a28012c21b54969e51542cfb6845e179d8b73af91011eddbaeb10c8bec` | [`ElkFlash-Setup-win-x64.exe`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/ElkFlash-Setup-win-x64.exe) |
 | **ElkFlash Pro Portable** | USB / portable evaluation | `120.15 MB` | `b4b41c960cde1acc0ab0a92506134fadbe4aab7ce36a9fe2bd31979b7c7361ea` | [`ElkFlash-Portable-win-x64.zip`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/ElkFlash-Portable-win-x64.zip) |
-| **Unified Checksums** | Offline verification | `289 B` | `57bb2369009c100e44c1d4ff340df7090c5c0934cb03f36ea4734cf1648b846a` | [`SHA256SUMS.txt`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/SHA256SUMS.txt) |
-| **ES256 Signed Manifest** | Signature verification | `712 B` | `3cf2f10d69f33abaee587c5df739ab5482096723737d0e9b2c9b0f96ded76c31` | [`release-manifest.efm1`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/release-manifest.efm1) |
+| **Unified Checksums** | Offline verification | `289 B` | `7101f78aaf71ffbd0092e70137bf0eb1bc7be996e1a8623c1e2c9fa38b948801` | [`SHA256SUMS.txt`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/SHA256SUMS.txt) |
+| **ES256 Signed Manifest** | Signature verification | `712 B` | `6d7f2f9ad81aa91a751246a5a19811e3ed62b0b8c46bc1b71d960d2a99f5f860` | [`release-manifest.efm1`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/release-manifest.efm1) |
 
 - **ES256 Release Manifest Public Key Fingerprint (SPKI SHA-256, `keyId: elkflash-release-2026-v1`)**: `c75d6031a0ecfc9ce52e96fb21d38bdb03aa4906d456d870fad6b623a5468206` (matches [`/.well-known/elkflash-release-signing-key.txt`](https://elkflash.com/.well-known/elkflash-release-signing-key.txt) and the key embedded in `Verify-ElkFlashTrust.ps1`)
 - **Pinned Embedded Third-Party Signed Binaries (verified via `WinVerifyTrust` prior to execution)**:

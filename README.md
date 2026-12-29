@@ -78,11 +78,11 @@
 
 | 发行资产 | 适用人群 | 大小 | SHA-256 校验值 | 下载直链 |
 | :--- | :--- | :--- | :--- | :--- |
-| **ElkFlash Lite 零内核驱动版** | 绝大多数竞技玩家（免 UAC） | `73.03 MB` | `ad5bd7c389f30351dc1b1e9a11e07309bc7bf1e38a5b032a5364bc42bf610ad9` | [`ElkFlashLite-Portable-win-x64.zip`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/ElkFlashLite-Portable-win-x64.zip) |
+| **ElkFlash Lite 零内核驱动版** | 绝大多数竞技玩家（免 UAC） | `73.02 MB` | `667346b6c4dccded9a09ab4ef2aafa62ae93692a52505a199df2134dda1d6d11` | [`ElkFlashLite-Portable-win-x64.zip`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/ElkFlashLite-Portable-win-x64.zip) |
 | **ElkFlash Pro 单文件安装包** | 硬件玩家 / 完整工作台 | `192.77 MB` | `3817f3a28012c21b54969e51542cfb6845e179d8b73af91011eddbaeb10c8bec` | [`ElkFlash-Setup-win-x64.exe`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/ElkFlash-Setup-win-x64.exe) |
 | **ElkFlash Pro 绿色免安装版** | U 盘便携 / 免安装体验 | `120.15 MB` | `b4b41c960cde1acc0ab0a92506134fadbe4aab7ce36a9fe2bd31979b7c7361ea` | [`ElkFlash-Portable-win-x64.zip`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/ElkFlash-Portable-win-x64.zip) |
-| **统一校验清单** | 离线对账 | `289 B` | `57bb2369009c100e44c1d4ff340df7090c5c0934cb03f36ea4734cf1648b846a` | [`SHA256SUMS.txt`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/SHA256SUMS.txt) |
-| **ES256 签名清单** | 防篡改验签 | `712 B` | `3cf2f10d69f33abaee587c5df739ab5482096723737d0e9b2c9b0f96ded76c31` | [`release-manifest.efm1`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/release-manifest.efm1) |
+| **统一校验清单** | 离线对账 | `289 B` | `7101f78aaf71ffbd0092e70137bf0eb1bc7be996e1a8623c1e2c9fa38b948801` | [`SHA256SUMS.txt`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/SHA256SUMS.txt) |
+| **ES256 签名清单** | 防篡改验签 | `712 B` | `6d7f2f9ad81aa91a751246a5a19811e3ed62b0b8c46bc1b71d960d2a99f5f860` | [`release-manifest.efm1`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/release-manifest.efm1) |
 
 - **ES256 发布清单验签公钥指纹（SPKI SHA-256，`keyId: elkflash-release-2026-v1`）**：`c75d6031a0ecfc9ce52e96fb21d38bdb03aa4906d456d870fad6b623a5468206`（与官网 [`/.well-known/elkflash-release-signing-key.txt`](https://elkflash.com/.well-known/elkflash-release-signing-key.txt) 及 `Verify-ElkFlashTrust.ps1` 内置公钥一致）
 - **内嵌第三方签名组件固定 SHA-256（执行前均经 `WinVerifyTrust` 核验）**：
