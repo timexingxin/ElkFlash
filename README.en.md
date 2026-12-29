@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/logo.png" width="96" alt="Syrgrid Logo" />
+<img src="assets/logo.png" width="96" alt="ElkFlash Logo" />
 
-# Syrgrid
+# ElkFlash Optimizer (Syrgrid)
 
 **Deterministic CPU Core Scheduling & Low-Latency Windows Tuning Workbench for AMD, Intel & NVIDIA**
 
@@ -12,7 +12,7 @@
 </p>
 
 <p>
-  <a href="https://syrgrid.vercel.app"><strong>Website</strong></a> &nbsp;·&nbsp;
+  <a href="https://elkflash.com/en/"><strong>ElkFlash Official Website</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/timexingxin/Syrgrid/releases/tag/v1.9.8"><strong>Download v1.9.8</strong></a> &nbsp;·&nbsp;
   <a href="./SECURITY-AND-TRUST.en.md"><strong>Security &amp; Trust</strong></a> &nbsp;·&nbsp;
   <a href="./tools/Verify-SyrgridTrust.ps1"><strong>MIT Static PE Auditor</strong></a> &nbsp;·&nbsp;
@@ -21,7 +21,7 @@
 
 </div>
 
-> **Repository Scope Notice (Closed-Source Binary Release Hub + MIT Open Verification Layer)**: This repository publishes official Syrgrid release binaries, security disclosures, and independent verification tools. **It does not contain proprietary C#/TypeScript application source code.** To maximize verifiability without leaking commercial IP, we open-source under the **MIT License** our zero-load content-level PE/metadata auditor ([`tools/Verify-SyrgridTrust.ps1`](./tools/Verify-SyrgridTrust.ps1)) and the complete machine-readable manifest of every OS tweak Syrgrid Lite can write ([`open-specs/lite-safe-tweaks-manifest.json`](./open-specs/lite-safe-tweaks-manifest.json)). See [`LICENSE`](./LICENSE) for full EULA/hardware disclaimers and [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) for third-party attributions (including MPL-2.0).
+> **Repository Scope Notice (Closed-Source Binary Release Hub + MIT Open Verification Layer)**: This repository publishes official **ElkFlash (Elk Flash / ElkFlash Optimizer, formerly Syrgrid)** release binaries, security disclosures, and independent verification tools (Official website: [https://elkflash.com/en/](https://elkflash.com/en/)). **It does not contain proprietary C#/TypeScript application source code.** To maximize verifiability without leaking commercial IP, we open-source under the **MIT License** our zero-load content-level PE/metadata auditor ([`tools/Verify-SyrgridTrust.ps1`](./tools/Verify-SyrgridTrust.ps1)) and the complete machine-readable manifest of every OS tweak Syrgrid Lite can write ([`open-specs/lite-safe-tweaks-manifest.json`](./open-specs/lite-safe-tweaks-manifest.json)). See [`LICENSE`](./LICENSE) for full EULA/hardware disclaimers and [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md) for third-party attributions (including MPL-2.0).
 
 ---
 
