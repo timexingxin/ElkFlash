@@ -12,7 +12,7 @@
 </p>
 
 <p>
-  <a href="https://elkflash.com"><strong>Website</strong></a> &nbsp;·&nbsp;
+  <a href="https://elkflash.com/en/"><strong>ElkFlash Official Website</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/timexingxin/ElkFlash/releases/tag/v2.0.0"><strong>Download v2.0.0</strong></a> &nbsp;·&nbsp;
   <a href="./SECURITY-AND-TRUST.en.md"><strong>Security &amp; Trust</strong></a> &nbsp;·&nbsp;
   <a href="./tools/Verify-ElkFlashTrust.ps1"><strong>MIT Static PE Auditor</strong></a> &nbsp;·&nbsp;
