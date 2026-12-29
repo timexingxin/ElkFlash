@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Standalone, MIT-licensed, strictly read-only release artifact, content-level PE/metadata zero-driver, host hygiene, and PresentMon A-B-A benchmark integrity verifier for Syrgrid (CoreForge Studio).
+    Standalone, MIT-licensed, strictly read-only release artifact, content-level PE/metadata zero-driver, host hygiene, and PresentMon A-B-A benchmark integrity verifier for ElkFlash.
 
 .DESCRIPTION
     Performs strictly read-only, zero-disk-write, zero-Assembly.Load verification checks.
@@ -9,7 +9,7 @@
     Checks performed:
       1. Release Artifact & SHA256SUMS.txt Integrity (with strict path-traversal rejection),
          Honest Authenticode Status, and Fail-Closed Pro HardwareWorker Pin Cross-Check
-      2. Syrgrid Lite Content-Level Zero-Driver & Zero-Injection Audit (pure in-memory PE header,
+      2. ElkFlash Lite Content-Level Zero-Driver & Zero-Injection Audit (pure in-memory PE header,
          .NET Single-File Bundle extraction, ECMA-335 ManifestResource byte scan, and P/Invoke ImplMap
          audit — cannot be bypassed by renaming files or embedded resources; zero temp files, zero CLR load)
       3. Host Machine Legacy Vulnerable-Driver Service Check (read-only; conservative path attribution)
@@ -20,7 +20,7 @@
     Path to the directory containing release artifacts and SHA256SUMS.txt (defaults to "artifacts").
 
 .PARAMETER BenchmarkProofJson
-    Optional path to a .proof.json file exported by Syrgrid's CommunityBenchmarkProofBuilder.
+    Optional path to a .proof.json file exported by ElkFlash's CommunityBenchmarkProofBuilder.
 
 .PARAMETER CsvPaths
     Optional list of raw PresentMon .csv file paths (or directories containing .csv files) to verify against the run digests inside -BenchmarkProofJson.
@@ -60,7 +60,7 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace SyrgridTrustAudit
+namespace ElkFlashTrustAudit
 {
     public sealed class EmbeddedResourceInfo
     {
@@ -80,7 +80,10 @@ namespace SyrgridTrustAudit
         public bool IsPe64;
         public ushort Subsystem;
         public bool IsManaged;
+        public uint ClrHeaderRva;
+        public uint ClrHeaderSize;
         public string PublicKeyToken;
+        public string[] NativeExportFunctions;
         public string[] NativeImportDlls;
         public string[] NativeImportFunctions;
         public string[] PInvokeModules;
@@ -237,6 +240,7 @@ namespace SyrgridTrustAudit
             var result = new PeInspectionResult
             {
                 PublicKeyToken = "",
+                NativeExportFunctions = new string[0],
                 NativeImportDlls = new string[0],
                 NativeImportFunctions = new string[0],
                 PInvokeModules = new string[0],
@@ -298,6 +302,32 @@ namespace SyrgridTrustAudit
                     };
                 }
 
+                // 0. Native Export Directory (DataDirectory[0])
+                var exportFuncs = new HashSet<string>(StringComparer.Ordinal);
+                if (numDd > 0 && ddOff + 8 <= optOff + optSize)
+                {
+                    uint expRva = ReadU32(data, ddOff);
+                    uint expSize = ReadU32(data, ddOff + 4);
+                    int expOff = RvaToOffset(expRva, sections);
+                    if (expRva != 0 && expSize >= 40 && expOff >= 0 && expOff + 40 <= data.Length)
+                    {
+                        uint numNames = ReadU32(data, expOff + 24);
+                        uint namesRva = ReadU32(data, expOff + 32);
+                        int namesOff = RvaToOffset(namesRva, sections);
+                        if (namesOff >= 0 && numNames <= 4096)
+                        {
+                            for (uint i = 0; i < numNames && namesOff + (int)i * 4 + 4 <= data.Length; i++)
+                            {
+                                uint fnNameRva = ReadU32(data, namesOff + (int)i * 4);
+                                int fnNameOff = RvaToOffset(fnNameRva, sections);
+                                string fnName = ReadAsciiZ(data, fnNameOff, 260);
+                                if (!string.IsNullOrEmpty(fnName)) exportFuncs.Add(fnName);
+                            }
+                        }
+                    }
+                }
+                result.NativeExportFunctions = ToArray(exportFuncs);
+
                 // 1. Native Import Directory (DataDirectory[1])
                 var importDlls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 var importFuncs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -355,6 +385,8 @@ namespace SyrgridTrustAudit
                 {
                     uint clrRva = ReadU32(data, ddOff + 14 * 8);
                     uint clrSize = ReadU32(data, ddOff + 14 * 8 + 4);
+                    result.ClrHeaderRva = clrRva;
+                    result.ClrHeaderSize = clrSize;
                     int clrOff = RvaToOffset(clrRva, sections);
                     if (clrRva != 0 && clrSize >= 72 && clrOff >= 0 && clrOff + 72 <= data.Length)
                     {
@@ -1028,7 +1060,7 @@ namespace SyrgridTrustAudit
 }
 '@
 
-if (-not ("SyrgridTrustAudit.StaticPeAuditor" -as [type])) {
+if (-not ("ElkFlashTrustAudit.StaticPeAuditor" -as [type])) {
     Add-Type -TypeDefinition $StaticPeAuditorSource -Language CSharp
 }
 
@@ -1212,7 +1244,7 @@ function Get-BenchmarkProofCanonicalSeal {
 
     $schemaVer = ([int](Get-JsonProp -Object $Pack -Name "schemaVersion" -Default 1)).ToString($Inv)
     $genStr = Format-CanonicalTimestamp -Value (Get-JsonProp -Object $Pack -Name "generatedAtUtc")
-    [void]$sb.Append("SYRGRID-BENCH-PROOF-V").Append($schemaVer).Append($lf)
+    [void]$sb.Append("ELKFLASH-BENCH-PROOF-V").Append($schemaVer).Append($lf)
     [void]$sb.Append("gen=").Append($genStr).Append($lf)
     [void]$sb.Append("app=").Append([string](Get-JsonProp -Object $Pack -Name "appVersion" -Default "")).Append("|pm=").Append([string](Get-JsonProp -Object $Pack -Name "presentMonVersion" -Default "")).Append($lf)
     [void]$sb.Append("exe=").Append([string](Get-JsonProp -Object $Pack -Name "gameExe" -Default "")).Append("|base=").Append([string](Get-JsonProp -Object $Pack -Name "baselineModeTag" -Default "")).Append("|tuned=").Append([string](Get-JsonProp -Object $Pack -Name "tunedModeTag" -Default "")).Append("|note=").Append([string](Get-JsonProp -Object $Pack -Name "sceneNote" -Default "")).Append($lf)
@@ -1298,6 +1330,37 @@ function Get-BenchmarkProofCanonicalSeal {
         [void]$sb.Append($lf)
     }
 
+    $baseMeanTemp = Get-JsonProp -Object $rep -Name "baselineMeanCpuTempC"
+    $basePeakTemp = Get-JsonProp -Object $rep -Name "baselinePeakCpuTempC"
+    $tunedMeanTemp = Get-JsonProp -Object $rep -Name "tunedMeanCpuTempC"
+    $tunedPeakTemp = Get-JsonProp -Object $rep -Name "tunedPeakCpuTempC"
+    $deltaTemp = Get-JsonProp -Object $rep -Name "cpuTempDeltaC"
+    $hasThermal = ($null -ne $baseMeanTemp) -or ($null -ne $basePeakTemp) -or ($null -ne $tunedMeanTemp) -or ($null -ne $tunedPeakTemp) -or ($null -ne $deltaTemp)
+    if (-not $hasThermal) {
+        foreach ($run in $runs) {
+            if (($null -ne (Get-JsonProp -Object $run -Name "cpuTempAvgC")) -or ($null -ne (Get-JsonProp -Object $run -Name "cpuTempPeakC"))) {
+                $hasThermal = $true
+                break
+            }
+        }
+    }
+    if ($hasThermal) {
+        [void]$sb.Append("therm=")
+        [void]$sb.Append((Format-CanonicalNullableDouble -Value $baseMeanTemp)).Append('|')
+        [void]$sb.Append((Format-CanonicalNullableDouble -Value $basePeakTemp)).Append('|')
+        [void]$sb.Append((Format-CanonicalNullableDouble -Value $tunedMeanTemp)).Append('|')
+        [void]$sb.Append((Format-CanonicalNullableDouble -Value $tunedPeakTemp)).Append('|')
+        [void]$sb.Append((Format-CanonicalNullableDouble -Value $deltaTemp)).Append('|')
+        for ($ri = 0; $ri -lt $runs.Count; $ri++) {
+            if ($ri -gt 0) { [void]$sb.Append(',') }
+            $rObj = $runs[$ri]
+            [void]$sb.Append((Format-CanonicalNullableDouble -Value (Get-JsonProp -Object $rObj -Name "cpuTempAvgC")))
+            [void]$sb.Append(':')
+            [void]$sb.Append((Format-CanonicalNullableDouble -Value (Get-JsonProp -Object $rObj -Name "cpuTempPeakC")))
+        }
+        [void]$sb.Append($lf)
+    }
+
     return (Get-BytesSha256Hex -Bytes ([System.Text.Encoding]::UTF8.GetBytes($sb.ToString())))
 }
 
@@ -1353,6 +1416,7 @@ $ArtifactsReport = [ordered]@{
     authenticode           = @()
     workerPinVerified      = $null
     workerPinFoundInHost   = $null
+    nativeCoreAotVerified  = $null
     setupPayloadVerified   = $null
     signedManifestVerified = $null
     provenanceNote         = "build-provenance.json is publisher-generated metadata (auxiliary check, not an independent third-party trust root)."
@@ -1421,8 +1485,10 @@ if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
 
         foreach ($extraExe in @(
             "CoreForgeStudio-win-x64\CoreForge.Host.exe",
+            "CoreForgeStudio-win-x64\elkflash_native.dll",
             "CoreForgeStudio-win-x64\worker\CoreForge.HardwareWorker.exe",
-            "SyrgridLite-win-x64\SyrgridLite.exe"
+            "ElkFlashLite-win-x64\ElkFlashLite.exe",
+            "ElkFlashLite-win-x64\elkflash_native.dll"
         )) {
             $extraPath = Join-Path $ResolvedArtifactsDir $extraExe
             if (Test-Path -LiteralPath $extraPath -PathType Leaf) {
@@ -1430,9 +1496,10 @@ if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
             }
         }
 
-        # Fail-Closed Pro ZIP verification: build-provenance.json + HardwareWorker.exe + CoreForge.Host.exe binary pin cross-check
-        $proZipPath = Join-Path $ResolvedArtifactsDir "Syrgrid-Portable-win-x64.zip"
+        # Fail-Closed Pro ZIP verification: build-provenance.json + HardwareWorker.exe + CoreForge.Host.exe binary pin cross-check + NativeAOT DLL audit
+        $proZipPath = Join-Path $ResolvedArtifactsDir "ElkFlash-Portable-win-x64.zip"
         $verifiedProWorkerSha = $null
+        $verifiedProNativeSha = $null
         if (Test-Path -LiteralPath $proZipPath -PathType Leaf) {
             $proZip = [System.IO.Compression.ZipFile]::OpenRead($proZipPath)
             try {
@@ -1440,6 +1507,7 @@ if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
                 $proProvEntry = $proEntries | Where-Object { [System.IO.Path]::GetFileName($_.FullName) -ieq "build-provenance.json" } | Select-Object -First 1
                 $proWorkerEntry = $proEntries | Where-Object { $_.FullName.Replace('\', '/') -imatch '(^|/)worker/CoreForge\.HardwareWorker\.exe$' } | Select-Object -First 1
                 $proHostEntry = $proEntries | Where-Object { [System.IO.Path]::GetFileName($_.FullName) -ieq "CoreForge.Host.exe" } | Select-Object -First 1
+                $proNativeEntry = $proEntries | Where-Object { [System.IO.Path]::GetFileName($_.FullName) -ieq "elkflash_native.dll" } | Select-Object -First 1
 
                 if ($null -eq $proProvEntry) {
                     $check1Failed = $true
@@ -1480,11 +1548,61 @@ if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
                         $hostStream = $proHostEntry.Open()
                         $hostMs = New-Object System.IO.MemoryStream
                         try { $hostStream.CopyTo($hostMs); $hostBytes = $hostMs.ToArray() } finally { $hostMs.Dispose(); $hostStream.Dispose() }
-                        $hostBundle = [SyrgridTrustAudit.StaticPeAuditor]::AuditSingleFileBundle($hostBytes, $actualWorkerSha)
+                        $hostBundle = [ElkFlashTrustAudit.StaticPeAuditor]::AuditSingleFileBundle($hostBytes, $actualWorkerSha)
                         $ArtifactsReport.workerPinFoundInHost = $hostBundle.HostContainsWorkerPin
                         if (-not $hostBundle.HostContainsWorkerPin) {
                             $Warnings.Add("workerSha256PinnedInHost was matched against build-provenance.json, but literal hex was not matched in uncompressed CoreForge.Host.dll (expected if IL obfuscation transformed string literals).")
                         }
+                    }
+
+                    # Audit NativeAOT elkflash_native.dll in Pro ZIP when enabled or present
+                    $proNativeEnabled = [bool](Get-JsonProp -Object $proProvObj -Name "nativeCoreAotEnabled" -Default $false)
+                    $proNativeExpectedSha = [string](Get-JsonProp -Object $proProvObj -Name "nativeCoreSha256" -Default "")
+                    if ($proNativeEnabled -or ($null -ne $proNativeEntry)) {
+                        $nativeOk = $true
+                        if ($null -eq $proNativeEntry) {
+                            $nativeOk = $false
+                            $Failures.Add("Pro build-provenance.json declares nativeCoreAotEnabled=true, but elkflash_native.dll is missing in Pro ZIP.")
+                        } else {
+                            $nStream = $proNativeEntry.Open()
+                            $nMs = New-Object System.IO.MemoryStream
+                            try { $nStream.CopyTo($nMs); $nBytes = $nMs.ToArray() } finally { $nMs.Dispose(); $nStream.Dispose() }
+                            $actualNativeSha = Get-BytesSha256Hex -Bytes $nBytes
+                            if (-not (Test-ValidSha256Hex -Candidate $proNativeExpectedSha)) {
+                                $nativeOk = $false
+                                $Failures.Add("Pro build-provenance.json is missing valid nativeCoreSha256.")
+                            } elseif (-not (Test-ConstantTimeHexEquals -Left $proNativeExpectedSha -Right $actualNativeSha)) {
+                                $nativeOk = $false
+                                $Failures.Add("Pro ZIP elkflash_native.dll SHA-256 ($actualNativeSha) does not match build-provenance.json ($proNativeExpectedSha).")
+                            } else {
+                                $verifiedProNativeSha = $actualNativeSha
+                            }
+                            $nPe = [ElkFlashTrustAudit.StaticPeAuditor]::InspectPe($nBytes, $false)
+                            if (-not $nPe.IsPe -or -not $nPe.IsPe64 -or (-not [string]::IsNullOrEmpty($nPe.ParseError))) {
+                                $nativeOk = $false
+                                $Failures.Add("Pro elkflash_native.dll failed PE64 static audit ($($nPe.ParseError)).")
+                            }
+                            if ($nPe.IsManaged -or $nPe.ClrHeaderRva -ne 0 -or $nPe.ClrHeaderSize -ne 0) {
+                                $nativeOk = $false
+                                $Failures.Add("Pro elkflash_native.dll still contains CLR/COR20 metadata (not zero-CIL NativeAOT).")
+                            }
+                            if ($nPe.Subsystem -eq 1 -or $nPe.HasKernelDriverImports) {
+                                $nativeOk = $false
+                                $Failures.Add("Pro elkflash_native.dll contains kernel-driver subsystem or imports.")
+                            }
+                            foreach ($fn in $nPe.NativeImportFunctions) {
+                                if ($ForbiddenLiteApis.Contains($fn)) {
+                                    $nativeOk = $false
+                                    $Failures.Add("Pro elkflash_native.dll imports forbidden API '$fn'.")
+                                }
+                            }
+                            if (-not ($nPe.NativeExportFunctions -contains "elkflash_abi_version") -or -not ($nPe.NativeExportFunctions -contains "elkflash_score_silicon_v1")) {
+                                $nativeOk = $false
+                                $Failures.Add("Pro elkflash_native.dll is missing expected elkflash_* native exports.")
+                            }
+                        }
+                        $ArtifactsReport.nativeCoreAotVerified = $nativeOk
+                        if (-not $nativeOk) { $check1Failed = $true }
                     }
                 }
             } finally {
@@ -1492,15 +1610,15 @@ if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
             }
         }
 
-        # Pure in-memory audit of Syrgrid-Setup-win-x64.exe embedded payload.zip (fail-closed if present)
-        $setupExePath = Join-Path $ResolvedArtifactsDir "Syrgrid-Setup-win-x64.exe"
+        # Pure in-memory audit of ElkFlash-Setup-win-x64.exe embedded payload.zip (fail-closed if present)
+        $setupExePath = Join-Path $ResolvedArtifactsDir "ElkFlash-Setup-win-x64.exe"
         if (Test-Path -LiteralPath $setupExePath -PathType Leaf) {
             $setupBytes = [System.IO.File]::ReadAllBytes($setupExePath)
-            $payloadZipBytes = [SyrgridTrustAudit.StaticPeAuditor]::ExtractEmbeddedResourceFromBundle($setupBytes, "", "payload.zip")
+            $payloadZipBytes = [ElkFlashTrustAudit.StaticPeAuditor]::ExtractEmbeddedResourceFromBundle($setupBytes, "", "payload.zip")
             if ($null -eq $payloadZipBytes -or $payloadZipBytes.Length -lt 64) {
                 $check1Failed = $true
                 $ArtifactsReport.setupPayloadVerified = $false
-                $Failures.Add("Syrgrid-Setup-win-x64.exe is missing extractable embedded payload.zip resource (fail-closed).")
+                $Failures.Add("ElkFlash-Setup-win-x64.exe is missing extractable embedded payload.zip resource (fail-closed).")
             } else {
                 $pMs = New-Object System.IO.MemoryStream(,$payloadZipBytes)
                 $pZip = New-Object System.IO.Compression.ZipArchive($pMs, [System.IO.Compression.ZipArchiveMode]::Read, $false)
@@ -1510,6 +1628,7 @@ if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
                     $pHasNotices = $null -ne ($pEntries | Where-Object { [System.IO.Path]::GetFileName($_.FullName) -ieq "THIRD-PARTY-NOTICES.md" } | Select-Object -First 1)
                     $pHost = $pEntries | Where-Object { [System.IO.Path]::GetFileName($_.FullName) -ieq "CoreForge.Host.exe" } | Select-Object -First 1
                     $pWorker = $pEntries | Where-Object { $_.FullName.Replace('\', '/') -imatch '(^|/)worker/CoreForge\.HardwareWorker\.exe$' } | Select-Object -First 1
+                    $pNative = $pEntries | Where-Object { [System.IO.Path]::GetFileName($_.FullName) -ieq "elkflash_native.dll" } | Select-Object -First 1
 
                     $setupOk = $true
                     if (-not $pHasLicense) { $setupOk = $false; $Failures.Add("Setup embedded payload.zip is missing LICENSE.") }
@@ -1525,6 +1644,19 @@ if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
                             $Failures.Add("Setup payload.zip HardwareWorker SHA-256 ($setupWorkerSha) differs from Pro Portable ZIP ($verifiedProWorkerSha).")
                         }
                     }
+                    if (-not [string]::IsNullOrWhiteSpace($verifiedProNativeSha)) {
+                        if ($null -eq $pNative) {
+                            $setupOk = $false
+                            $Failures.Add("Setup embedded payload.zip is missing elkflash_native.dll.")
+                        } else {
+                            $pnStream = $pNative.Open()
+                            try { $setupNativeSha = Get-StreamSha256Hex -Stream $pnStream } finally { $pnStream.Dispose() }
+                            if (-not (Test-ConstantTimeHexEquals -Left $verifiedProNativeSha -Right $setupNativeSha)) {
+                                $setupOk = $false
+                                $Failures.Add("Setup payload.zip elkflash_native.dll SHA-256 ($setupNativeSha) differs from Pro Portable ZIP ($verifiedProNativeSha).")
+                            }
+                        }
+                    }
 
                     $ArtifactsReport.setupPayloadVerified = $setupOk
                     if (-not $setupOk) { $check1Failed = $true }
@@ -1535,13 +1667,13 @@ if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
             }
         }
 
-        # Pure in-memory ES256 release-manifest.syrgm1 verification (fail-closed if present)
-        $manifestPath = Join-Path $ResolvedArtifactsDir "release-manifest.syrgm1"
+        # Pure in-memory ES256 release-manifest.efm1 verification (fail-closed if present)
+        $manifestPath = Join-Path $ResolvedArtifactsDir "release-manifest.efm1"
         if (Test-Path -LiteralPath $manifestPath -PathType Leaf) {
             $manifestVerified = $false
             try {
                 $embeddedManifestKeys = @{
-                    "syrgrid-release-2026-v1" = @"
+                    "elkflash-release-2026-v1" = @"
 -----BEGIN PUBLIC KEY-----
 MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEeg+1MBiVf92HmXs5lozATHk9EJOd
 Zu+Np037emY4ppiEtMrqMhO8fzjP5qjE8FMSCvpttXNnOARxgbrcG4R7qA==
@@ -1550,8 +1682,8 @@ Zu+Np037emY4ppiEtMrqMhO8fzjP5qjE8FMSCvpttXNnOARxgbrcG4R7qA==
                 }
                 $manifestToken = (Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8).Trim()
                 $mParts = $manifestToken.Split('.')
-                if ($mParts.Length -ne 3 -or ($mParts[0] -cne "SYRGM1")) {
-                    throw "Malformed SYRGM1 envelope."
+                if ($mParts.Length -ne 3 -or ($mParts[0] -cne "EFM1")) {
+                    throw "Malformed EFM1 envelope."
                 }
                 $padB64Url = {
                     param([string]$s)
@@ -1625,7 +1757,7 @@ Zu+Np037emY4ppiEtMrqMhO8fzjP5qjE8FMSCvpttXNnOARxgbrcG4R7qA==
             catch {
                 $manifestVerified = $false
                 $check1Failed = $true
-                $Failures.Add("Signed release manifest verification failed (release-manifest.syrgm1): $($_.Exception.Message)")
+                $Failures.Add("Signed release manifest verification failed (release-manifest.efm1): $($_.Exception.Message)")
             }
             $ArtifactsReport.signedManifestVerified = $manifestVerified
         }
@@ -1637,7 +1769,7 @@ Zu+Np037emY4ppiEtMrqMhO8fzjP5qjE8FMSCvpttXNnOARxgbrcG4R7qA==
 }
 
 # ==============================================================================
-# Check 2: Syrgrid Lite Content-Level Zero-Driver & Zero-Injection Audit (Pure In-Memory)
+# Check 2: ElkFlash Lite Content-Level Zero-Driver & Zero-Injection Audit (Pure In-Memory)
 # ==============================================================================
 $LiteAuditReport = [ordered]@{
     status                      = "SKIPPED"
@@ -1648,18 +1780,19 @@ $LiteAuditReport = [ordered]@{
     embeddedResourcesAudited    = 0
     allBundlePInvokeAudited     = 0
     zeroKernelDriverProvenance  = $false
+    nativeCoreAotVerified       = $null
     zeroDiskWritesOrClrLoad     = $true
     staticAuditScopeNote        = "Audits EVERY PE, bundle entry, embedded resource, and P/Invoke ImplMap (only 4 Microsoft strong-named .NET/WPF runtime DLLs have minimal exact-API exemptions). Static PE analysis does not cover runtime dynamic loading (e.g., GetProcAddress/NativeLibrary.Load); pair with Sysinternals ProcMon/TCPView for dynamic verification."
     violations                  = @()
 }
 
 if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
-    $liteZipPath = Join-Path $ResolvedArtifactsDir "SyrgridLite-Portable-win-x64.zip"
+    $liteZipPath = Join-Path $ResolvedArtifactsDir "ElkFlashLite-Portable-win-x64.zip"
     $LiteAuditReport.zipPath = $liteZipPath
 
     if (-not (Test-Path -LiteralPath $liteZipPath -PathType Leaf)) {
         $LiteAuditReport.status = "FAILED"
-        $Failures.Add("SyrgridLite-Portable-win-x64.zip is missing in '$ResolvedArtifactsDir'.")
+        $Failures.Add("ElkFlashLite-Portable-win-x64.zip is missing in '$ResolvedArtifactsDir'.")
     } else {
         $violations = New-Object System.Collections.Generic.List[string]
         $zip = [System.IO.Compression.ZipFile]::OpenRead($liteZipPath)
@@ -1667,11 +1800,13 @@ if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
             $entries = @($zip.Entries)
             $LiteAuditReport.entryCount = $entries.Count
             if ($entries.Count -eq 0) {
-                $violations.Add("SyrgridLite-Portable-win-x64.zip contains zero entries.")
+                $violations.Add("ElkFlashLite-Portable-win-x64.zip contains zero entries.")
             }
 
             $foundLiteExe = $false
             $foundEngineInBundle = $false
+            $liteNativeSha = $null
+            $liteNativePe = $null
             $peAuditedCount = 0
             $bundleEntryCount = 0
             $embResCount = 0
@@ -1683,7 +1818,7 @@ if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
                 $leafName = [System.IO.Path]::GetFileName($fullName)
                 if ([string]::IsNullOrEmpty($leafName)) { continue }
 
-                if ($leafName -ieq "SyrgridLite.exe") { $foundLiteExe = $true }
+                if ($leafName -ieq "ElkFlashLite.exe") { $foundLiteExe = $true }
 
                 # Filename & directory denylist (defense-in-depth)
                 if ($fullName -imatch '(^|/)worker(/|$)' -or $fullName -imatch '(^|/)wwwroot(/|$)') { $violations.Add("Forbidden directory entry in Lite ZIP: '$fullName'") }
@@ -1695,7 +1830,7 @@ if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
                 $entryMs = New-Object System.IO.MemoryStream
                 try { $inStream.CopyTo($entryMs); $entryBytes = $entryMs.ToArray() } finally { $entryMs.Dispose(); $inStream.Dispose() }
 
-                $pe = [SyrgridTrustAudit.StaticPeAuditor]::InspectPe($entryBytes, $true)
+                $pe = [ElkFlashTrustAudit.StaticPeAuditor]::InspectPe($entryBytes, $true)
                 if ($pe.IsPe) {
                     $peAuditedCount++
                     # Fail-closed: a PE that the static auditor could not fully parse means resource/P-Invoke checks were skipped
@@ -1707,6 +1842,32 @@ if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
                     }
                     if ($pe.HasKernelDriverImports) {
                         $violations.Add("Content-level PE audit detected kernel-mode driver imports ($($pe.NativeImportDlls -join ', ')) in '$fullName'.")
+                    }
+                    foreach ($fn in $pe.NativeImportFunctions) {
+                        $isWpfNativeRuntimeExempt = (($leafName -ieq "D3DCompiler_47_cor3.dll" -and $fn -ieq "DeviceIoControl") -or
+                            ($leafName -ieq "PenImc_cor3.dll" -and $fn -ieq "SetWindowsHookExW"))
+                        if ($ForbiddenLiteApis.Contains($fn) -and (-not $isWpfNativeRuntimeExempt) -and (-not (Test-IsExemptMicrosoftFrameworkApi -AssemblyLeafName $leafName -PublicKeyToken $pe.PublicKeyToken -ApiName $fn))) {
+                            $violations.Add("Forbidden native PE import '$fn' detected in Lite top-level PE '$fullName'.")
+                        }
+                    }
+                    if ($leafName -ieq "elkflash_native.dll") {
+                        $liteNativeSha = Get-BytesSha256Hex -Bytes $entryBytes
+                        $liteNativePe = $pe
+                        if (-not $pe.IsPe64) {
+                            $violations.Add("Lite elkflash_native.dll is not a PE64 native binary.")
+                        }
+                        if ($pe.IsManaged -or $pe.ClrHeaderRva -ne 0 -or $pe.ClrHeaderSize -ne 0) {
+                            $violations.Add("Lite elkflash_native.dll still contains CLR/COR20 metadata (expected zero-CIL NativeAOT).")
+                        }
+                        if ($pe.NativeExportFunctions -contains "elkflash_score_silicon_v1") {
+                            $violations.Add("Lite elkflash_native.dll must NOT export Pro symbol 'elkflash_score_silicon_v1'.")
+                        }
+                        $allowedLiteNativeExports = @("DotNetRuntimeDebugHeader", "elkflash_abi_version", "elkflash_edition_flags", "elkflash_resolve_primary_ccd_v1", "elkflash_rank_topology_v1", "elkflash_rank_topology_positions_v1", "elkflash_sort_weakest_positions_v1", "elkflash_ewma_step_v1", "elkflash_derive_bundle_key_v1", "elkflash_verify_key_anchor_v1")
+                        foreach ($ex in $pe.NativeExportFunctions) {
+                            if (-not ($allowedLiteNativeExports -contains $ex)) {
+                                $violations.Add("Lite elkflash_native.dll exports unexpected symbol '$ex'.")
+                            }
+                        }
                     }
                     foreach ($r in $pe.EmbeddedResources) {
                         $embResCount++
@@ -1725,7 +1886,7 @@ if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
                     }
 
                     # Audit .NET Single-File Bundle if present (works on any PE regardless of filename)
-                    $bundle = [SyrgridTrustAudit.StaticPeAuditor]::AuditSingleFileBundle($entryBytes, "")
+                    $bundle = [ElkFlashTrustAudit.StaticPeAuditor]::AuditSingleFileBundle($entryBytes, "")
                     if ($bundle.BundleFound) {
                         if ($bundle.FoundCoreForgeEngine) { $foundEngineInBundle = $true }
                         foreach ($be in $bundle.Entries) {
@@ -1781,7 +1942,7 @@ if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
                                 }
                             }
                         }
-                    } elseif ($leafName -ieq "SyrgridLite.exe") {
+                    } elseif ($leafName -ieq "ElkFlashLite.exe") {
                         $violations.Add("Failed to locate .NET single-file bundle inside '$fullName': $($bundle.Error)")
                     }
                 }
@@ -1793,9 +1954,9 @@ if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
             $LiteAuditReport.allBundlePInvokeAudited = $appPInvokeCount
 
             if (-not $foundLiteExe) {
-                $violations.Add("Expected SyrgridLite.exe was not found inside SyrgridLite-Portable-win-x64.zip.")
+                $violations.Add("Expected ElkFlashLite.exe was not found inside ElkFlashLite-Portable-win-x64.zip.")
             } elseif (-not $foundEngineInBundle) {
-                $violations.Add("CoreForge.Engine.dll was not found inside SyrgridLite.exe single-file bundle (fail-closed).")
+                $violations.Add("CoreForge.Engine.dll was not found inside ElkFlashLite.exe single-file bundle (fail-closed).")
             }
 
             # Fail-Closed build-provenance.json check (missing = FAILED)
@@ -1815,6 +1976,23 @@ if ($ShouldRunArtifactChecks -and $null -ne $ResolvedArtifactsDir) {
                 $LiteAuditReport.zeroKernelDriverProvenance = ($ed -eq "Lite" -and $zeroDrv -and (-not $workerBundled) -and (-not $pawnBundled))
                 if (-not $LiteAuditReport.zeroKernelDriverProvenance) {
                     $violations.Add("Lite build-provenance.json metadata flags failed zero-driver check.")
+                }
+
+                $liteNativeEnabled = [bool](Get-JsonProp -Object $liteProv -Name "nativeCoreAotEnabled" -Default $false)
+                $liteNativeExpectedSha = [string](Get-JsonProp -Object $liteProv -Name "nativeCoreSha256" -Default "")
+                if ($liteNativeEnabled -or ($null -ne $liteNativePe)) {
+                    $liteNativeOk = $true
+                    if ($null -eq $liteNativePe -or [string]::IsNullOrWhiteSpace($liteNativeSha)) {
+                        $liteNativeOk = $false
+                        $violations.Add("Lite build-provenance.json declares nativeCoreAotEnabled=true, but elkflash_native.dll is missing in Lite ZIP.")
+                    } elseif (-not (Test-ValidSha256Hex -Candidate $liteNativeExpectedSha)) {
+                        $liteNativeOk = $false
+                        $violations.Add("Lite build-provenance.json is missing valid nativeCoreSha256.")
+                    } elseif (-not (Test-ConstantTimeHexEquals -Left $liteNativeExpectedSha -Right $liteNativeSha)) {
+                        $liteNativeOk = $false
+                        $violations.Add("Lite ZIP elkflash_native.dll SHA-256 ($liteNativeSha) does not match build-provenance.json ($liteNativeExpectedSha).")
+                    }
+                    $LiteAuditReport.nativeCoreAotVerified = $liteNativeOk
                 }
             }
         } finally {
@@ -1851,27 +2029,27 @@ foreach ($svcName in $LegacyDriverNames) {
                 }
             }
 
-            $linkedToSyrgrid = ($null -ne $imgPath -and $imgPath -imatch 'Syrgrid|CoreForge')
+            $linkedToElkFlash = ($null -ne $imgPath -and $imgPath -imatch 'ElkFlash|CoreForge')
             $DetectedDriverServices.Add([ordered]@{
                 name            = [string]$s.Name
                 displayName     = [string]$s.DisplayName
                 status          = [string]$s.Status
                 imagePath       = $imgPath
-                linkedToSyrgrid = $linkedToSyrgrid
+                linkedToElkFlash = $linkedToElkFlash
             })
 
-            if ($linkedToSyrgrid) {
+            if ($linkedToElkFlash) {
                 $HostDriverFailed = $true
-                $Failures.Add("Legacy vulnerable driver service '$($s.Name)' references a Syrgrid/CoreForge path: '$imgPath'.")
+                $Failures.Add("Legacy vulnerable driver service '$($s.Name)' references an ElkFlash/CoreForge path: '$imgPath'.")
             } else {
-                $Warnings.Add("Legacy driver service '$($s.Name)' is registered on this host (Status=$($s.Status), ImagePath='$imgPath'); ImagePath does not reference Syrgrid/CoreForge (manual verification recommended).")
+                $Warnings.Add("Legacy driver service '$($s.Name)' is registered on this host (Status=$($s.Status), ImagePath='$imgPath'); ImagePath does not reference ElkFlash/CoreForge (manual verification recommended).")
             }
         }
     }
 }
 
 $HostDriverReport = [ordered]@{
-    status           = if ($HostDriverFailed) { "FAILED" } elseif ($DetectedDriverServices.Count -gt 0) { "WARN_NON_SYRGRID_PATH_PRESENT" } else { "PASSED" }
+    status           = if ($HostDriverFailed) { "FAILED" } elseif ($DetectedDriverServices.Count -gt 0) { "WARN_NON_ELKFLASH_PATH_PRESENT" } else { "PASSED" }
     queriedServices  = $LegacyDriverNames
     detectedServices = $DetectedDriverServices.ToArray()
 }
@@ -2060,7 +2238,7 @@ if ($JsonOutput) {
     Write-Output ($SummaryObject | ConvertTo-Json -Depth 8)
 } else {
     Write-Host "========================================================================"
-    Write-Host " Syrgrid Static Release, Content-Level PE & Integrity Verifier (Read-Only)"
+    Write-Host " ElkFlash Static Release, Content-Level PE & Integrity Verifier (Read-Only)"
     Write-Host "========================================================================"
     Write-Host (" PowerShell : {0} | UTC : {1} | Zero Disk Writes / Zero Assembly.Load" -f $SummaryObject.psVersion, $SummaryObject.verifiedAtUtc)
     Write-Host ""
@@ -2079,19 +2257,26 @@ if ($JsonOutput) {
         $hostBinNote = if ($ArtifactsReport.workerPinFoundInHost) { " + matched inside CoreForge.Host.dll" } else { " (build-provenance.json metadata only)" }
         Write-Host ("      [{0}] Pro HardwareWorker SHA-256 matches build-provenance.json{1}" -f $pinTag, $hostBinNote)
     }
+    if ($null -ne $ArtifactsReport.nativeCoreAotVerified) {
+        $natTag = if ($ArtifactsReport.nativeCoreAotVerified) { "PASS" } else { "FAIL" }
+        Write-Host ("      [{0}] Pro NativeAOT elkflash_native.dll verified in memory (PE64, COR20=0, exports/imports clean, SHA-256 matched)" -f $natTag)
+    }
     if ($null -ne $ArtifactsReport.setupPayloadVerified) {
         $setupTag = if ($ArtifactsReport.setupPayloadVerified) { "PASS" } else { "FAIL" }
-        Write-Host ("      [{0}] Syrgrid-Setup-win-x64.exe embedded payload.zip verified in memory (LICENSE/NOTICES/Host/Worker parity)" -f $setupTag)
+        Write-Host ("      [{0}] ElkFlash-Setup-win-x64.exe embedded payload.zip verified in memory (LICENSE/NOTICES/Host/Worker parity)" -f $setupTag)
     }
     if ($null -ne $ArtifactsReport.signedManifestVerified) {
         $manTag = if ($ArtifactsReport.signedManifestVerified) { "PASS" } else { "FAIL" }
-        Write-Host ("      [{0}] release-manifest.syrgm1 ES256 signature and on-disk asset SHA-256 bindings verified" -f $manTag)
+        Write-Host ("      [{0}] release-manifest.efm1 ES256 signature and on-disk asset SHA-256 bindings verified" -f $manTag)
     }
 
     Write-Host ""
-    Write-Host ("[2/4] Syrgrid Lite Content-Level PE/Bundle Audit : [{0}]" -f $LiteAuditReport.status)
+    Write-Host ("[2/4] ElkFlash Lite Content-Level PE/Bundle Audit : [{0}]" -f $LiteAuditReport.status)
     if ($LiteAuditReport.status -eq "PASSED") {
         Write-Host ("      [PASS] Inspected {0} ZIP entries, {1} bundle entries, {2} PEs, {3} embedded resources, {4} bundled PEs' P/Invokes in memory (zero rename bypass): 0 kernel drivers (Subsystem=NATIVE / ntoskrnl), 0 PawnIO/unexpected embedded PEs, 0 injection/driver-install APIs" -f $LiteAuditReport.entryCount, $LiteAuditReport.bundleEntriesAudited, $LiteAuditReport.peFilesAudited, $LiteAuditReport.embeddedResourcesAudited, $LiteAuditReport.allBundlePInvokeAudited)
+        if ($LiteAuditReport.nativeCoreAotVerified -eq $true) {
+            Write-Host "      [PASS] Lite NativeAOT elkflash_native.dll verified in memory (PE64, COR20=0, 0 Pro silicon exports, SHA-256 matched)"
+        }
     }
 
     Write-Host ""
@@ -2100,8 +2285,8 @@ if ($JsonOutput) {
         Write-Host "      [PASS] 0 legacy vulnerable driver services (WinRing0_1_2_0, RTCore64, InpOutx64) registered on host"
     } else {
         foreach ($ds in @($HostDriverReport.detectedServices)) {
-            $dTag = if ($ds.linkedToSyrgrid) { "FAIL" } else { "INFO" }
-            $dNote = if ($ds.linkedToSyrgrid) { "LINKED TO SYRGRID" } else { "ImagePath does not reference Syrgrid/CoreForge (manual audit recommended)" }
+            $dTag = if ($ds.linkedToElkFlash) { "FAIL" } else { "INFO" }
+            $dNote = if ($ds.linkedToElkFlash) { "LINKED TO ELKFLASH" } else { "ImagePath does not reference ElkFlash/CoreForge (manual audit recommended)" }
             Write-Host ("      [{0}] Service={1} | Status={2} | {3}" -f $dTag, $ds.name, $ds.status, $dNote)
         }
     }

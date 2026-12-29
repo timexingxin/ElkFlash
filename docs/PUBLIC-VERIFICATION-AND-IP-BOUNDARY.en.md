@@ -1,10 +1,10 @@
 <p><kbd><a href="../README.en.md">← Back to Home</a></kbd> &nbsp; <a href="./PUBLIC-VERIFICATION-AND-IP-BOUNDARY.md">简体中文</a> · <strong>English</strong></p>
 
-# Syrgrid (v1.8.5) Public Verifiable Trust Evidence, Code-Signing Runbook &amp; Commercial IP Boundary Specification
+# ElkFlash (v1.8.5) Public Verifiable Trust Evidence, Code-Signing Runbook &amp; Commercial IP Boundary Specification
 
-Syrgrid is a **closed-source commercial hardware tuning and user-mode game scheduling workbench** for desktop and mobile Windows PCs (with an integrated preset-verification and benchmark proof ecosystem). For a closed-source system utility that interacts with OS scheduling or low-level hardware, both extremes—"demanding blind user trust" and "open-sourcing proprietary commercial algorithms"—are unacceptable.
+ElkFlash is a **closed-source commercial hardware tuning and user-mode game scheduling workbench** for desktop and mobile Windows PCs (with an integrated preset-verification and benchmark proof ecosystem). For a closed-source system utility that interacts with OS scheduling or low-level hardware, both extremes—"demanding blind user trust" and "open-sourcing proprietary commercial algorithms"—are unacceptable.
 
-This document establishes Syrgrid's **"Verifiable Trust Without IP Leakage"** engineering standard: it defines the exact line between **publicly auditable system-call boundaries, pinned binary hashes, test attestations, and black-box verification procedures** on one side, and **strictly confidential commercial intellectual property** (scoring weights, firmware encoding tables, and cryptographic private keys) on the other, followed by our production **Authenticode Code-Signing &amp; Black-Box Security Audit Runbook**.
+This document establishes ElkFlash's **"Verifiable Trust Without IP Leakage"** engineering standard: it defines the exact line between **publicly auditable system-call boundaries, pinned binary hashes, test attestations, and black-box verification procedures** on one side, and **strictly confidential commercial intellectual property** (scoring weights, firmware encoding tables, and cryptographic private keys) on the other, followed by our production **Authenticode Code-Signing &amp; Black-Box Security Audit Runbook**.
 
 Related documents:
 - Project Overview Home: [../README.en.md](../README.en.md) (简体中文: [../README.md](../README.md))
@@ -20,7 +20,7 @@ When publishing technical whitepapers, release notes, community responses, publi
 
 | Domain | Publicly Disclosed &amp; Independently Verifiable Surface | Strictly Closed-Source Commercial IP Red Line (Never Disclosed) |
 |---|---|---|
-| **1. Game Core Scheduling (5-Tier Core Scheduler 2.0)** | Behavioral contracts of all 5 tiers (`G0 / S1 / D2 / X3 / P0`), complete inventory of documented Windows user-mode APIs invoked, zero-injection / zero-memory-access anticheat guarantees, live heterogeneous core assignments (directly observable via Task Manager / System Informer), and raw PresentMon A-B-A `.csv` captures. | Internal **weight coefficients of the hybrid CPPC + measured silicon-quality scoring formula**, thermal-distance penalty coefficients, **EWMA thread-role tracker smoothing constants (`Alpha`) / challenger spike hysteresis thresholds**, primary/secondary lead anti-swap state-transition matrices, and C# core scheduling source code. |
+| **1. ElkCore (5 Tiers)** | Behavioral contracts of all 5 tiers (`G0 / S1 / D2 / X3 / P0`), complete inventory of documented Windows user-mode APIs invoked, zero-injection / zero-memory-access anticheat guarantees, live heterogeneous core assignments (directly observable via Task Manager / System Informer), and raw PresentMon A-B-A `.csv` captures. | Internal **weight coefficients of the hybrid CPPC + measured silicon-quality scoring formula**, thermal-distance penalty coefficients, **EWMA thread-role tracker smoothing constants (`Alpha`) / challenger spike hysteresis thresholds**, primary/secondary lead anti-swap state-transition matrices, and C# ElkCore source code. |
 | **2. CPU / DDR5 Low-Level Hardware Tuning** | Sole open-source signed kernel driver **PawnIO** and its pinned SHA-256 digests, the 16 Intel MSR addresses the code requests (`0xCE`–`0x651`; see Section 4 of the [security overview](./SECURITY-AND-TRUST.en.md) for what the signed module permits) and lock-bit exclusion rules (never setting `0x610[63]` or `0x1A2[31]`), pre-write snapshot paths, 45-second boot circuit breaker (`cpu-applying.sentinel`), and voltage/thermal safety ceilings. | **Calibrated AMD RSMU / MP1 private command mapping tables**, **`AMD_ACPI` APCB firmware token ID dictionaries and discrete encoding tables** (`smu-co-table*.json` files are stripped from release disk outputs), DDR5 secondary/tertiary timing synthesis weights, and silicon binning models. |
 | **3. Native GPU Overclocking &amp; Thermal Control** | Pure user-mode dual-channel architecture (invoking OS-installed, NVIDIA-signed `nvapi64.dll` and `nvml.dll` exclusively, zero `RTCore64.sys`), mandatory `>= 85°C -> 100%` hardware thermal override, automatic VBIOS fan handoff on exit, `< 100%` downward power capping mechanics on locked VBIOSes, and 45-second `StartupGpuGuard` TDR event triggers (`Event ID 4101 / 14 / 153`). | Undocumented low-level query ID tables, cross-generation offset compensation internals, and automated V-F curve sweet-spot search heuristics. |
 | **4. Client Tamper Resistance, WebUI Bundle &amp; Licensing** | Dual-process privilege separation (`CoreForge.Host` vs. `HardwareWorker`), Named Pipe `BUILTIN\Administrators` + `NT AUTHORITY\SYSTEM` DACL boundary, host-pinned `HardwareWorker` SHA-256 verification, honest disclosure of `EmbeddedWebUi.pak` in-memory loading and physical offline reverse-engineering limits, and asymmetric `ES256` public-key verification model. | **`EmbeddedWebUi.pak` per-build dynamic key masks and key-derivation source**, commercial IL obfuscator policy rules (`-ObfuscatorCommand` configs), licensing and official preset-signing **Private Keys, revocation fingerprinting logic, and backend license-issuer code**. |
@@ -30,7 +30,7 @@ When publishing technical whitepapers, release notes, community responses, publi
 
 ## 2. Publicly Auditable Technical Evidence Inventory
 
-Without needing access to Syrgrid's source repository, any independent security researcher can audit all five public commitments below directly against PE Import Tables, provenance manifests, and OS monitoring tools.
+Without needing access to ElkFlash's source repository, any independent security researcher can audit all five public commitments below directly against PE Import Tables, provenance manifests, and OS monitoring tools.
 
 ### 2.1 Complete Win32 / NT Native System-Call Inventory (Verifiable via PE Import Table)
 `CoreForge.Engine` binds strictly to official Microsoft Windows system DLLs and NVIDIA-signed driver libraries. **Its PE Import Table contains zero `ReadProcessMemory`, zero `WriteProcessMemory`, zero `VirtualAllocEx`, zero `CreateRemoteThread`, zero `SetWindowsHookEx`, and zero graphics rendering pipeline hooks**:
@@ -43,10 +43,10 @@ Without needing access to Syrgrid's source repository, any independent security 
 | `user32.dll` / `shell32.dll` | `EnumDisplayDevicesW`, `EnumDisplaySettingsExW`, `ChangeDisplaySettingsExW`, `SystemParametersInfoW` (snapshot-backed mouse/keyboard response parameters), `GetForegroundWindow`, `GetWindowThreadProcessId`, `SHQueryUserNotificationState` | Display peak refresh-rate diagnostics/configuration and fullscreen-exclusive D3D game detection to pause UI telemetry pumps automatically during gameplay. |
 | `cfgmgr32.dll` / `setupapi.dll` / `pdh.dll` | `CM_Locate_DevNodeW`, `CM_Get_DevNode_Status`, `SetupDiGetClassDevsW`, `SetupDiEnumDeviceInfo`, `SetupDiGetDevicePropertyW`, `PdhOpenQueryW`, `PdhAddEnglishCounterW`, `PdhCollectQueryData` | Read-only enumeration of GPU/NIC PCIe link generation and lane width, device health codes, and GPU engine utilization counters. |
 | `wintrust.dll` / `advapi32.dll` | `WinVerifyTrust` (`WINTRUST_ACTION_GENERIC_VERIFY_V2`), `OpenProcessToken`, `LookupPrivilegeValueW`, `AdjustTokenPrivileges` | Verifies Microsoft and publisher Authenticode signatures on embedded bootstrappers and update packages; acquires `SeProfileSingleProcessPrivilege` on demand for documented Standby List purging. |
-| `nvapi64.dll` / `nvml.dll` (Pro only) | Dynamically resolves OS-installed, NVIDIA-signed driver libraries (clock offsets, power/thermal limits, V-F locks, fan curves, and NVAPI DRS 3D settings) | Pure user-mode native GPU overclocking and thermal management replacing vulnerable third-party `RTCore64.sys` drivers; Syrgrid Lite invokes zero `gpu.oc.*` write paths. |
+| `nvapi64.dll` / `nvml.dll` (Pro only) | Dynamically resolves OS-installed, NVIDIA-signed driver libraries (clock offsets, power/thermal limits, V-F locks, fan curves, and NVAPI DRS 3D settings) | Pure user-mode native GPU overclocking and thermal management replacing vulnerable third-party `RTCore64.sys` drivers; ElkFlash Lite invokes zero `gpu.oc.*` write paths. |
 
-### 2.2 Syrgrid Lite Zero-Driver ZIP Archive Attestation
-`build-lite.ps1` enforces dual compile-time (`-p:SyrgridEdition=Lite`) and post-package (`Assert-LiteZeroDriverAndNoLeak` + `New-LitePortableZip` archive-entry scan) assertions. If any forbidden directory or filename pattern below appears in the Lite output folder or `SyrgridLite-Portable-win-x64.zip`, the build aborts immediately:
+### 2.2 ElkFlash Lite Zero-Driver ZIP Archive Attestation
+`build-lite.ps1` enforces dual compile-time (`-p:ElkFlashEdition=Lite`) and post-package (`Assert-LiteZeroDriverAndNoLeak` + `New-LitePortableZip` archive-entry scan) assertions. If any forbidden directory or filename pattern below appears in the Lite output folder or `ElkFlashLite-Portable-win-x64.zip`, the build aborts immediately:
 - Forbidden directories: `worker/`, `wwwroot/`
 - Forbidden file patterns: `CoreForge.Host.exe`, `*HardwareWorker*`, `*PawnIO*`, `*WinRing0*`, `RTCore64*`, `*.sys`, `EasyRCV3*`, `os-catalog.json`, `IntelMSR.bin`, `RyzenSMU.bin`, `AMDFamily17.bin`, `smu-co-table*.json`, `*.pdb`, `*.xml`, `*.map`
 
@@ -60,39 +60,39 @@ In addition, `build-provenance.json` inside the Lite archive records machine-rea
 - **Provenance Manifest Contract**: Every run of `build-portable.ps1`, `build-installer.ps1`, and `build-lite.ps1` emits UTF-8 (no-BOM) `SHA256SUMS.txt` and `build-provenance.json`. In Pro builds, `workerSha256PinnedInHost` records the exact `worker\CoreForge.HardwareWorker.exe` SHA-256 compiled into `CoreForge.Host.exe`; auditors can run `(Get-FileHash .\worker\CoreForge.HardwareWorker.exe -Algorithm SHA256).Hash.ToLower()` and match it directly against `build-provenance.json` to confirm anti-substitution binding.
 
 ### 2.4 `1,500+` Automated Regression Test Suite Breakdown &amp; CI Attestation
-Without exposing proprietary source code, Syrgrid validates every safety guardrail and hardware boundary across two automated test projects (`CoreForge.Core.Tests` and `CoreForge.Engine.Tests`—comprising **70+ specialized test classes, 800+ `[Fact]`/`[Theory]` entry points, and `1,500+` runtime test cases**):
+Without exposing proprietary source code, ElkFlash validates every safety guardrail and hardware boundary across two automated test projects (`CoreForge.Core.Tests` and `CoreForge.Engine.Tests`—comprising **70+ specialized test classes, 800+ `[Fact]`/`[Theory]` entry points, and `1,500+` runtime test cases**):
 
 | Test Domain | Core Invariants Verified | Representative Test Suite Identifiers (Category Names Only) |
 |---|---|---|
-| **5-Tier Core Scheduler 2.0 Topologies &amp; Concurrency** | Single/Dual-CCD X3D, Zen 5 + Zen 5c, Intel 12th–14th Gen P+E, Core Ultra 3-tier hybrid, HT-less Arrow Lake, Lunar Lake `4P + 4 LP-E` anti-starvation, `BootReservedLps` fallback sanitization, and live soft-`CpuSets` dispatch/rollback | `ApexV9AndGentle2TopologyMatrixTests`, `PhaseV157SchedAndBenchmarkTests`, `FlexConcurrencyAndOptimizationEngineTests` |
-| **Lite/Pro Physical Isolation &amp; Supply-Chain Hardening** | `LiteRpcAllowlist` default-deny enforcement, cross-edition update blocking, Named Pipe DACL tightening, `SYRGC1` zero-trust preset sandbox, `SYRGM1` manifest verification, HTTPS redirect-hop allowlisting, anti-SSRF DNS checks, and symlink/junction reparse-point defenses | `LiteEditionIsolationAndRpcTests`, `SecurityHardeningTests`, `SettingsAndUpdateTests`, `LicensingAndLiteAllowlistTests` |
+| **5-Tier ElkCore Topologies &amp; Concurrency** | Single/Dual-CCD X3D, Zen 5 + Zen 5c, Intel 12th–14th Gen P+E, Core Ultra 3-tier hybrid, HT-less Arrow Lake, Lunar Lake `4P + 4 LP-E` anti-starvation, `BootReservedLps` fallback sanitization, and live soft-`CpuSets` dispatch/rollback | `ApexV9AndGentle2TopologyMatrixTests`, `PhaseV157SchedAndBenchmarkTests`, `FlexConcurrencyAndOptimizationEngineTests` |
+| **Lite/Pro Physical Isolation &amp; Supply-Chain Hardening** | `LiteRpcAllowlist` default-deny enforcement, cross-edition update blocking, Named Pipe DACL tightening, `EFC1` zero-trust preset sandbox, `EFM1` manifest verification, HTTPS redirect-hop allowlisting, anti-SSRF DNS checks, and symlink/junction reparse-point defenses | `LiteEditionIsolationAndRpcTests`, `SecurityHardeningTests`, `SettingsAndUpdateTests`, `LicensingAndLiteAllowlistTests` |
 | **Native NVIDIA GPU Safety Guards &amp; 45s TDR Breaker** | Clock/power/thermal hardware bounds, GDDR6X/GDDR7 `+1500 MHz` ECC regression alerts, `>= 85°C` full-fan override, `< 100%` downward power capping on locked VBIOSes, `gpu-applying.sentinel`, and `nvlddmkm` TDR recovery | `GpuSafetyGuardTests`, `GpuOverclockAndStartupGuardTests` |
 | **Dual-Platform CPU / DDR5 Safety &amp; Crash Recovery** | AMD SMU / atomic `AMD_ACPI` transaction encoding, Intel MSR lock-bit masking, `cpu-applying.sentinel` 45-second boot breaker, DDR4 / soldered LPDDR5X firmware-write blocks, mobile PMIC voltage clamping, and cross-reboot ticket recovery | `PhaseV16DualPlatformCpuOcTests`, `PhaseV14IntelOcWriteAndProtocolTests`, `DualPlatformMemoryOcTests`, `AutoOcRecoveryTests` |
 | **Two-Stage Standby Memory Purge &amp; PreCache Coordination** | `MemoryPurgeLowPriorityStandbyList` Priority-0-first reclaim, 30-minute PreCache protection window, and deadlock/race-free `_cleanGate -> _stateGate` locking | `StandbyMemoryServiceTests`, `GamePreCacheServiceTests` |
 | **PresentMon A-B-A Proof Seals &amp; OS Reinstall Isolation** | Dual-metric `P99 / P99.9` and slowest-`1%` calculation, A-B-A baseline drift gates, `ProofSealSha256` tamper detection, non-target partition staging isolation, USB formatting block, and lossless `EasyRC.INI` rollback | `PresentMonBenchmarkTests`, `OsReinstallDomainTests`, `OsReinstallAndDriverContinuityTests`, `InstallerSafetyTests` |
 
 ### 2.5 Reproducible Third-Party Black-Box Security Audit Steps (Sysinternals / VirusTotal)
-Independent security researchers can execute the repository's standalone read-only verifier [`../tools/Verify-SyrgridTrust.ps1`](../tools/Verify-SyrgridTrust.ps1) (compatible with Windows PowerShell 5.1 and PowerShell 7+, zero system modifications) alongside the standardized black-box audit steps below:
+Independent security researchers can execute the repository's standalone read-only verifier [`../tools/Verify-ElkFlashTrust.ps1`](../tools/Verify-ElkFlashTrust.ps1) (compatible with Windows PowerShell 5.1 and PowerShell 7+, zero system modifications) alongside the standardized black-box audit steps below:
 
 ```powershell
 # One-command read-only audit of SHA256SUMS, Authenticode status, Lite zero-driver archive entries, and host vulnerable-driver absence (supports -JsonOutput)
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-SyrgridTrust.ps1 -ArtifactsDir .\artifacts
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-ElkFlashTrust.ps1 -ArtifactsDir .\artifacts
 ```
 
 1. **Static Checksums, PE Import Table &amp; Multi-Engine Scan**:
    - Verify installer and portable archives against `SHA256SUMS.txt` using `Get-FileHash -Algorithm SHA256` and cross-check hashes on **VirusTotal**.
-   - Inspect PE imports with `dumpbin /imports` or **PE-bear / CFF Explorer** to confirm zero `.sys` drivers and zero `HardwareWorker` in `SyrgridLite`, and zero `WinRing0` / `RTCore64.sys` in `Syrgrid Pro`.
+   - Inspect PE imports with `dumpbin /imports` or **PE-bear / CFF Explorer** to confirm zero `.sys` drivers and zero `HardwareWorker` in `ElkFlashLite`, and zero `WinRing0` / `RTCore64.sys` in `ElkFlash Pro`.
 2. **Sysinternals Process Monitor (`ProcMon.exe`) File &amp; Registry Audit**:
-   - Filter `Process Name` to `SyrgridLite.exe`, `CoreForge.Host.exe`, and `CoreForge.HardwareWorker.exe` with `Operation` in `WriteFile`, `RegSetValue`, `RegCreateKey`, `Load Image`.
+   - Filter `Process Name` to `ElkFlashLite.exe`, `CoreForge.Host.exe`, and `CoreForge.HardwareWorker.exe` with `Operation` in `WriteFile`, `RegSetValue`, `RegCreateKey`, `Load Image`.
    - **Expected verifiable observations**:
-     - Zero Syrgrid DLL `Load Image` events ever occur inside any target game process while Core Scheduler 2.0 is active;
-     - Configuration files and pre-write snapshots write strictly under `%LOCALAPPDATA%\SyrgridLite\` or `%LOCALAPPDATA%\CoreForgeStudio\`;
+     - Zero ElkFlash DLL `Load Image` events ever occur inside any target game process while ElkCore is active;
+     - Configuration files and pre-write snapshots write strictly under `%LOCALAPPDATA%\ElkFlashLite\` or `%LOCALAPPDATA%\CoreForgeStudio\`;
      - System tuning `DryRun` produces **zero `RegSetValue` events**; `Apply` always writes a timestamped `.json` snapshot under `snapshots\` first, and `Rollback` restores exact prior registry values.
 3. **Sysinternals Process Explorer / `accesschk.exe` Handle &amp; Pipe DACL Audit (Pro)**:
    - Inspect the Named Pipe DACL on `CoreForge.HardwareWorker.exe` via `accesschk64.exe -w \Device\NamedPipe\CoreForge*` (or Process Explorer -> *Security* tab): confirm read/write permissions belong exclusively to `BUILTIN\Administrators` and `NT AUTHORITY\SYSTEM`, blocking Medium-IL processes.
-   - Toggle off hardware monitoring from Syrgrid Pro's top bar and confirm in Process Explorer that `CoreForge.HardwareWorker.exe` exits immediately and all `PawnIO` device handles drop to zero.
+   - Toggle off hardware monitoring from ElkFlash Pro's top bar and confirm in Process Explorer that `CoreForge.HardwareWorker.exe` exits immediately and all `PawnIO` device handles drop to zero.
 4. **Windows Firewall Air-Gap &amp; `TCPView.exe` Zero-Telemetry Audit**:
-   - Monitor `SyrgridLite.exe` / `CoreForge.Host.exe` in `TCPView.exe` or Wireshark: with *Check for updates on startup* disabled, confirm **zero outbound TCP/UDP connections** across the entire session; block outbound traffic completely in Windows Firewall and confirm all monitoring, core scheduling, GPU tuning, `NativeMemBench`, and PresentMon proof exports function offline.
+   - Monitor `ElkFlashLite.exe` / `CoreForge.Host.exe` in `TCPView.exe` or Wireshark: with *Check for updates on startup* disabled, confirm **zero outbound TCP/UDP connections** across the entire session; block outbound traffic completely in Windows Firewall and confirm all monitoring, ElkCore, GPU tuning, `NativeMemBench`, and PresentMon proof exports function offline.
 
 ---
 
@@ -102,7 +102,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-SyrgridTrust.
 `build-portable.ps1` and `build-installer.ps1` enforce a strict **Obfuscate -> Sign -> Pin Hash** build graph:
 1. Compile `worker\CoreForge.HardwareWorker.exe` -> run optional `-ObfuscatorCommand` -> **Authenticode-sign `CoreForge.HardwareWorker.exe`** -> compute final post-signature `$workerExeSha256`;
 2. Emit `$workerExeSha256` into temporary `BuildHardeningSecrets.g.cs` and compile it into `CoreForge.Host.exe` -> run optional `-ObfuscatorCommand` -> **Authenticode-sign `CoreForge.Host.exe`**;
-3. Stage clean `Syrgrid-Portable-win-x64.zip` and embedded `payload.zip` -> compile single-file `Syrgrid-Setup-win-x64.exe` -> **Authenticode-sign `Syrgrid-Setup-win-x64.exe`** -> generate `SHA256SUMS.txt` and `build-provenance.json`.
+3. Stage clean `ElkFlash-Portable-win-x64.zip` and embedded `payload.zip` -> compile single-file `ElkFlash-Setup-win-x64.exe` -> **Authenticode-sign `ElkFlash-Setup-win-x64.exe`** -> generate `SHA256SUMS.txt` and `build-provenance.json`.
 
 > **Mandatory Operational Rule**: **Never re-sign `worker\CoreForge.HardwareWorker.exe` externally after `build-portable.ps1` or `build-installer.ps1` completes.** Post-build external signing alters the PE bytes and SHA-256 of `HardwareWorker.exe`, causing `CoreForge.Host.exe`'s runtime anti-substitution guard to reject the worker binary. Always pass signing parameters natively into the build scripts.
 
@@ -114,36 +114,36 @@ For Certum, DigiCert, Sectigo, or SSL.com certificates stored on SafeNet / YubiK
 Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert |
     Select-Object Subject, Issuer, NotAfter, Thumbprint
 
-# 2. Build and sign Syrgrid Pro (portable folder + Portable ZIP + single-file Setup.exe)
+# 2. Build and sign ElkFlash Pro (portable folder + Portable ZIP + single-file Setup.exe)
 powershell -ExecutionPolicy Bypass -File E:\CoreForgeStudio\build-installer.ps1 `
     -ArtifactsDir "artifacts" `
     -SignCertThumbprint "<40-HEX-CERT-THUMBPRINT>" `
     -TimestampUrl "http://timestamp.digicert.com"
 
-# 3. Build and sign Syrgrid Lite (zero-driver portable folder + Lite Portable ZIP)
+# 3. Build and sign ElkFlash Lite (zero-driver portable folder + Lite Portable ZIP)
 powershell -ExecutionPolicy Bypass -File E:\CoreForgeStudio\build-lite.ps1 `
-    -OutDir "artifacts\SyrgridLite-win-x64" `
-    -ZipOutPath "artifacts\SyrgridLite-Portable-win-x64.zip" `
+    -OutDir "artifacts\ElkFlashLite-win-x64" `
+    -ZipOutPath "artifacts\ElkFlashLite-Portable-win-x64.zip" `
     -SignCertThumbprint "<40-HEX-CERT-THUMBPRINT>" `
     -TimestampUrl "http://timestamp.digicert.com"
 ```
 
 ### 3.3 Option B: Isolated CI Runner PFX Signing (Secret via Environment Variable Only)
-`build-installer.ps1`, `build-portable.ps1`, and `build-lite.ps1` read the PFX password directly from `$env:SYRGRID_SIGN_PFX_PASSWORD` so credentials never appear in process command lines or CI logs:
+`build-installer.ps1`, `build-portable.ps1`, and `build-lite.ps1` read the PFX password directly from `$env:ELKFLASH_SIGN_PFX_PASSWORD` so credentials never appear in process command lines or CI logs:
 
 ```powershell
 # Inject PFX password via runtime secret environment variable on an isolated release runner
-$env:SYRGRID_SIGN_PFX_PASSWORD = "<RUNTIME_SECRET>"
+$env:ELKFLASH_SIGN_PFX_PASSWORD = "<RUNTIME_SECRET>"
 
 powershell -ExecutionPolicy Bypass -File E:\CoreForgeStudio\build-installer.ps1 `
-    -SignPfxPath "C:\SecureVault\syrgrid-codesign.pfx" `
+    -SignPfxPath "C:\SecureVault\elkflash-codesign.pfx" `
     -TimestampUrl "http://timestamp.digicert.com"
 
 powershell -ExecutionPolicy Bypass -File E:\CoreForgeStudio\build-lite.ps1 `
-    -SignPfxPath "C:\SecureVault\syrgrid-codesign.pfx" `
+    -SignPfxPath "C:\SecureVault\elkflash-codesign.pfx" `
     -TimestampUrl "http://timestamp.digicert.com"
 
-Remove-Item Env:\SYRGRID_SIGN_PFX_PASSWORD -ErrorAction SilentlyContinue
+Remove-Item Env:\ELKFLASH_SIGN_PFX_PASSWORD -ErrorAction SilentlyContinue
 ```
 
 ### 3.4 Option C: Microsoft Azure Trusted Signing (`Azure.CodeSigning.Dlib` Cloud HSM)
@@ -161,8 +161,8 @@ Before publishing signed binaries to GitHub Releases, the release engineer must 
 $targets = @(
     "artifacts\CoreForgeStudio-win-x64\worker\CoreForge.HardwareWorker.exe",
     "artifacts\CoreForgeStudio-win-x64\CoreForge.Host.exe",
-    "artifacts\Syrgrid-Setup-win-x64.exe",
-    "artifacts\SyrgridLite-win-x64\SyrgridLite.exe"
+    "artifacts\ElkFlash-Setup-win-x64.exe",
+    "artifacts\ElkFlashLite-win-x64\ElkFlashLite.exe"
 )
 
 # 1. Verify Authenticode Status == Valid and non-null RFC 3161 TimeStamperCertificate

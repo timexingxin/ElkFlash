@@ -1,9 +1,9 @@
-Syrgrid (CoreForge Studio) Dual-Scope License & End-User License Agreement (EULA)
-Copyright (c) 2026 Syrgrid / CoreForge Studio Authors. All rights reserved.
+ElkFlash (CoreForge Studio) Dual-Scope License & End-User License Agreement (EULA)
+Copyright (c) 2026 ElkFlash / CoreForge Studio Authors. All rights reserved.
 
 This repository and its associated release packages are governed by TWO distinct
 scopes so that external security auditors and players can freely inspect and reuse
-our verification tools while Syrgrid's closed-source desktop software remains
+our verification tools while ElkFlash's closed-source desktop software remains
 legally protected and covered by clear hardware/OS disclaimers.
 
 ================================================================================
@@ -11,14 +11,9 @@ SECTION A — OPEN-SOURCE VERIFICATION TOOLS & TRANSPARENT SPECS (MIT LICENSE)
 ================================================================================
 
 Applies EXCLUSIVELY to files located under:
-  - tools/Verify-SyrgridTrust.ps1 (and other scripts under tools/)
+  - tools/Verify-ElkFlashTrust.ps1 (and other scripts under tools/)
   - open-specs/ (declarative tuning rule manifests and JSON schemas)
   - Public documentation text under docs/ and README*.md
-
-The MIT grant in this Section A covers text, code and data only. It does NOT
-extend to the images, logos or screenshots under assets/ (even where README*.md
-or docs/ display them), which are governed by Section C, nor to the Software
-governed by Section B.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of these open verification scripts, specification files, and documentation
@@ -39,11 +34,11 @@ OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE OPEN VERIFICATION MATERIALS.
 
 ================================================================================
-SECTION B — SYRGRID PRO & SYRGRID LITE BINARIES (PROPRIETARY EULA)
+SECTION B — ELKFLASH PRO & ELKFLASH LITE BINARIES (PROPRIETARY EULA)
 ================================================================================
 
 Applies to all compiled executables, installers, libraries, assets, and bundled
-binaries distributed as "Syrgrid", "Syrgrid Pro", "Syrgrid Lite", or
+binaries distributed as "ElkFlash", "ElkFlash Pro", "ElkFlash Lite", or
 "CoreForge Studio" (collectively, the "Software").
 
 1. Grant of License (Free Preview / Community Distribution)
@@ -54,29 +49,12 @@ binaries distributed as "Syrgrid", "Syrgrid Pro", "Syrgrid Lite", or
    modified binaries, commercial resale, or bundling inside third-party software
    repacks without prior written consent is prohibited.
 
-   Reviews, Benchmarks & Media. Notwithstanding the "non-commercial" limit
-   above, you may install and run the Software to produce and publish reviews,
-   benchmarks, articles, videos, live streams and tutorials about it, including
-   monetized ones and work done for a publication or channel, and you may
-   publish benchmark and test results freely. This permission does not allow
-   redistributing the Software's binaries; link to the official GitHub
-   Releases instead.
-
-   Security Research & Verification. Nothing in this Agreement prohibits
-   good-faith security research or verification of the Software, including
-   hashing, static inspection of imports, resources and signatures (for
-   example with tools/Verify-SyrgridTrust.ps1), runtime monitoring (for
-   example with Process Monitor or Process Explorer), antivirus scanning, and
-   publishing the findings. We ask that vulnerabilities be reported to the
-   authors privately before they are published.
-
 2. Ownership & Intellectual Property
    All rights, title, and interest in and to the Software remain exclusively
-   with the Syrgrid / CoreForge Studio Authors. Except as permitted by
-   applicable law or by the Security Research & Verification paragraph of
-   Section 1, you may not decompile, reverse engineer, or extract proprietary
-   scheduling heuristics, hardware lookup tables, or embedded assets for
-   competing products. Third-party open-source and system components
+   with the ElkFlash / CoreForge Studio Authors. Except as permitted by
+   applicable law, you may not decompile, reverse engineer, or extract
+   proprietary scheduling heuristics, hardware lookup tables, or embedded
+   assets for competing products. Third-party open-source and system components
    included with the Software are governed by their respective licenses as
    disclosed in THIRD-PARTY-NOTICES.md.
 
@@ -90,14 +68,14 @@ binaries distributed as "Syrgrid", "Syrgrid Pro", "Syrgrid Lite", or
    (b) Windows registry/power/scheduling changes and OS reinstall staging
        operate on critical system configuration and storage partitions. You are
        solely responsible for backing up important data prior to use.
-   (c) Syrgrid does NOT host, distribute, or vouch for any operating system
+   (c) ElkFlash does NOT host, distribute, or vouch for any operating system
        images. Any local or user-supplied OS image imported into the BYO-ISO
        workbench is solely the responsibility of the user.
 
 4. Anti-Cheat & Game Publisher Policy Disclaimer
-   Syrgrid uses public Windows user-mode scheduling APIs (such as CPU Sets and
+   ElkFlash uses public Windows user-mode scheduling APIs (such as CPU Sets and
    process/thread priority) and official vendor driver APIs without DLL
-   injection or game memory access. HOWEVER, SYRGRID IS NOT ENDORSED, CERTIFIED,
+   injection or game memory access. HOWEVER, ELKFLASH IS NOT ENDORSED, CERTIFIED,
    OR AFFILIATED WITH ANY ANTI-CHEAT VENDOR OR GAME PUBLISHER (INCLUDING ACE,
    RIOT VANGUARD, EASY ANTI-CHEAT, OR BATTLEYE). Anti-cheat policies may change
    at any time without notice; using scheduling or tuning tools with protected
@@ -112,22 +90,3 @@ binaries distributed as "Syrgrid", "Syrgrid Pro", "Syrgrid Lite", or
    SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING HARDWARE DAMAGE,
    DATA LOSS, SYSTEM UNBOOTABILITY, OR GAME ACCOUNT PENALTIES) ARISING OUT OF
    OR IN CONNECTION WITH THE USE OR INABILITY TO USE THE SOFTWARE.
-
-================================================================================
-SECTION C — NAME, LOGO & SCREENSHOTS (NOT MIT; LIMITED PERMISSION)
-================================================================================
-
-Applies to the "Syrgrid" and "CoreForge Studio" names, assets/logo.svg,
-assets/logo.png, the screenshots under assets/ (*.webp), and the other images
-under assets/. Copyright (c) 2026 Syrgrid / CoreForge Studio Authors. All
-rights reserved, except as follows:
-
-1. You may use the names, the logo and the screenshots, unmodified (resizing
-   and cropping are allowed), to refer to Syrgrid in news coverage, reviews,
-   benchmarks, articles, videos, live streams, tutorials and academic or
-   security work, including monetized work.
-2. You may not use them to suggest that the Syrgrid / CoreForge Studio Authors
-   endorse, sponsor or are affiliated with you or your product, as the name or
-   logo of your own software or service, or to distribute modified or
-   repackaged builds of the Software.
-3. Any other use requires prior written permission.

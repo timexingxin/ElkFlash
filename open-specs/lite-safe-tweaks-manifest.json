@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "product": "Syrgrid Lite",
-  "version": "1.9.8",
+  "product": "ElkFlash Lite",
+  "version": "2.0.0",
   "license": "MIT (manifest specification only; see LICENSE Section A)",
   "generatedFrom": "CoreForge.Core.SystemTune.TuneCatalog + CoreForge.Core.Licensing.LiteRpcAllowlist",
   "summary": {
@@ -426,7 +426,7 @@
       "category": "GraphicsMmcssPower",
       "risk": "Safe",
       "title": "Tasks\\Games 亲和性不限核（Affinity = 0）",
-      "effect": "保持 MMCSS 层不硬绑单核，交由 CPU CPPC / 核心调度统一分配。",
+      "effect": "保持 MMCSS 层不硬绑单核，交由 CPU CPPC / ElkCore 统一分配。",
       "inLiteOneClickPreset": true,
       "provider": "Registry",
       "targetDisplay": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games\\Affinity",

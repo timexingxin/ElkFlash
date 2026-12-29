@@ -1,10 +1,10 @@
 <p><kbd><a href="../README.md">← 返回主页</a></kbd> &nbsp; <strong>简体中文</strong> · <a href="./PUBLIC-VERIFICATION-AND-IP-BOUNDARY.en.md">English</a></p>
 
-# Syrgrid (v1.8.5) 公开可核验信任证据、代码签名运维手册与商业知识产权（IP）边界规范
+# ElkFlash (v1.8.5) 公开可核验信任证据、代码签名运维手册与商业知识产权（IP）边界规范
 
-Syrgrid 是面向桌面与移动端玩家的**闭源商业级硬件调优与游戏调度软件**（并规划构建未来的玩家预设与基准验证社区）。对于需要管理员权限或底层硬件交互的闭源系统工具，“要求用户盲目信任”与“被迫开源核心商业算法”均为不可接受的极端。
+ElkFlash 是面向桌面与移动端玩家的**闭源商业级硬件调优与游戏调度软件**（并规划构建未来的玩家预设与基准验证社区）。对于需要管理员权限或底层硬件交互的闭源系统工具，“要求用户盲目信任”与“被迫开源核心商业算法”均为不可接受的极端。
 
-本文档确立 Syrgrid 的**“零核心源码泄露前提下的最大化可验证信任（Verifiable Trust Without IP Leakage）”**工程准则：明确划定哪些系统调用边界、哈希固定清单、测试证明与黑盒审计步骤**完全公开供独立核验**，哪些核心算法权重、固件编码表与防篡改密钥属于**严格保密的商业知识产权红线**，并给出直接对接现有构建流水线的生产级 **Authenticode 代码签名与独立安全审计执行手册**。
+本文档确立 ElkFlash 的**“零核心源码泄露前提下的最大化可验证信任（Verifiable Trust Without IP Leakage）”**工程准则：明确划定哪些系统调用边界、哈希固定清单、测试证明与黑盒审计步骤**完全公开供独立核验**，哪些核心算法权重、固件编码表与防篡改密钥属于**严格保密的商业知识产权红线**，并给出直接对接现有构建流水线的生产级 **Authenticode 代码签名与独立安全审计执行手册**。
 
 关联文档：
 - 项目总览主页：[../README.md](../README.md)（English: [../README.en.md](../README.en.md)）
@@ -20,7 +20,7 @@ Syrgrid 是面向桌面与移动端玩家的**闭源商业级硬件调优与游�
 
 | 领域维度 | 公开披露与独立可核验内容（Public Verifiable Trust Surface） | 闭源商业知识产权红线（Strictly Closed-Source Commercial IP — 严禁外泄） |
 |---|---|---|
-| **1. 游戏核心调度（五档核心调度 2.0）** | 公开五档调度的行为契约（`G0 / S1 / D2 / X3 / P0`）、全部调用的 Windows 公开用户态 API 清单、反作弊零注入/零内存读写承诺、异构拓扑分配结果（可通过 Windows 任务管理器 / System Informer 实时观察验证）以及 PresentMon A-B-A 实测帧时间 CSV。 | 严禁公开 **CPPC + 实测硅片体质混合评分公式的内部权重系数**、热距惩罚函数系数、**EWMA 线程角色追踪状态机的平滑常数（Alpha）/ 挑战者尖峰迟滞阈值**、主副线程防互换内部状态转移矩阵及 C# 核心算法源码。 |
+| **1. ElkCore（五档调度）** | 公开五档调度的行为契约（`G0 / S1 / D2 / X3 / P0`）、全部调用的 Windows 公开用户态 API 清单、反作弊零注入/零内存读写承诺、异构拓扑分配结果（可通过 Windows 任务管理器 / System Informer 实时观察验证）以及 PresentMon A-B-A 实测帧时间 CSV。 | 严禁公开 **CPPC + 实测硅片体质混合评分公式的内部权重系数**、热距惩罚函数系数、**EWMA 线程角色追踪状态机的平滑常数（Alpha）/ 挑战者尖峰迟滞阈值**、主副线程防互换内部状态转移矩阵及 C# 核心算法源码。 |
 | **2. CPU / DDR5 底层硬件调优** | 公开唯一使用的开源签名驱动 **PawnIO** 及其 SHA-256 指纹、代码会请求的 16 个 Intel MSR 地址（`0xCE`–`0x651`，签名模块放行的范围见[安全说明](./SECURITY-AND-TRUST.md)第 4 节）与锁位禁写规则（禁写 `0x610[63]` / `0x1A2[31]`）、写前快照路径、45 秒开机崩溃熔断机制（`cpu-applying.sentinel`）与电压/温度安全上限。 | 严禁公开 **经校准的 AMD RSMU / MP1 私有命令映射表**、**`AMD_ACPI` APCB 固件对象 ID 编码字典与离散值转换表**（构建脚本强制剔除磁盘 `smu-co-table*.json`）、DDR5 自动阶梯小参合成算法权重及硅片体质打分模型。 |
 | **3. 原生显卡超频与温控** | 公开纯用户态双通道架构（仅调用系统已安装且经 NVIDIA 签名的 `nvapi64.dll` 与 `nvml.dll`，零 `RTCore64.sys`）、`>= 85°C` 强制 `100%` 满转硬件保护、退出交还 VBIOS 机制、`100%` 锁上限卡向下限功原理及 45 秒 `StartupGpuGuard` TDR 熔断事件号（Event ID `4101 / 14 / 153`）。 | 严禁公开未文档化的底层接口查询序号表、跨代架构偏移自适应补偿内部实现细节与 V-F 曲线自动寻优内部启发式策略。 |
 | **4. 客户端防篡改、前端载荷与商业授权** | 公开双进程权限隔离架构（`CoreForge.Host` vs `HardwareWorker`）、命名管道 `BUILTIN\Administrators` + `NT AUTHORITY\SYSTEM` DACL 边界、宿主绑定 Worker 二进制 SHA-256 机制、诚实披露 `EmbeddedWebUi.pak` 内存加载与离线逆向物理边界、离线非对称签名校验体制（`ES256` 公钥验签思想）。 | 严禁公开 **`EmbeddedWebUi.pak` 每构建动态密钥掩码与派生源码细节**、商业 IL 混淆器配置规则（`-ObfuscatorCommand` 策略文件）、授权与官方社区预设签发服务的**私钥（Private Keys）、吊销指纹算法及后端许可证签发代码**。 |
@@ -30,7 +30,7 @@ Syrgrid 是面向桌面与移动端玩家的**闭源商业级硬件调优与游�
 
 ## 2. 公开可核验技术证据清单（供用户与审计机构直接查验）
 
-无需访问 Syrgrid 源代码，任何第三方安全审计人员均可通过二进制导入表（PE Import Table）、构建溯源清单与系统监控工具对以下五项公开承诺逐条对账。
+无需访问 ElkFlash 源代码，任何第三方安全审计人员均可通过二进制导入表（PE Import Table）、构建溯源清单与系统监控工具对以下五项公开承诺逐条对账。
 
 ### 2.1 Win32 / NT 原生系统调用面完整清单（PE 导入可核验）
 `CoreForge.Engine` 仅绑定以下 Windows 官方系统动态库与 NVIDIA 官方签名驱动库，**二进制导入表中零 `ReadProcessMemory`、零 `WriteProcessMemory`、零 `VirtualAllocEx`、零 `CreateRemoteThread`、零 `SetWindowsHookEx`、零图形渲染管线 Hook 接口**：
@@ -43,10 +43,10 @@ Syrgrid 是面向桌面与移动端玩家的**闭源商业级硬件调优与游�
 | `user32.dll` / `shell32.dll` | `EnumDisplayDevicesW`, `EnumDisplaySettingsExW`, `ChangeDisplaySettingsExW`, `SystemParametersInfoW`（键鼠响应参数快照化配置）, `GetForegroundWindow`, `GetWindowThreadProcessId`, `SHQueryUserNotificationState` | 显示器最高刷新率诊断设置，以及检测全屏独占游戏状态以自动暂停前端遥测泵（降低后台开销）。 |
 | `cfgmgr32.dll` / `setupapi.dll` / `pdh.dll` | `CM_Locate_DevNodeW`, `CM_Get_DevNode_Status`, `SetupDiGetClassDevsW`, `SetupDiEnumDeviceInfo`, `SetupDiGetDevicePropertyW`, `PdhOpenQueryW`, `PdhAddEnglishCounterW`, `PdhCollectQueryData` | 只读枚举显卡/网卡 PCIe 链路代数与宽度、设备状态码与 GPU 引擎利用率计数器。 |
 | `wintrust.dll` / `advapi32.dll` | `WinVerifyTrust`（`WINTRUST_ACTION_GENERIC_VERIFY_V2`）, `OpenProcessToken`, `LookupPrivilegeValueW`, `AdjustTokenPrivileges` | 校验内嵌引导器与更新包的微软/官方 Authenticode 数字签名；按需申请 `SeProfileSingleProcessPrivilege` 以执行官方 Standby List 净空。 |
-| `nvapi64.dll` / `nvml.dll`（仅 Pro） | 动态解析操作系统已安装的 NVIDIA 签名驱动库（频率偏移、功耗/温控墙、V-F 锁频、风扇转速与 NVAPI DRS 3D 配置） | 纯用户态原生显卡超频与温控，彻底替代高危第三方 `RTCore64.sys` 内核驱动；Syrgrid Lite 不触发任何 `gpu.oc.*` 写链路。 |
+| `nvapi64.dll` / `nvml.dll`（仅 Pro） | 动态解析操作系统已安装的 NVIDIA 签名驱动库（频率偏移、功耗/温控墙、V-F 锁频、风扇转速与 NVAPI DRS 3D 配置） | 纯用户态原生显卡超频与温控，彻底替代高危第三方 `RTCore64.sys` 内核驱动；ElkFlash Lite 不触发任何 `gpu.oc.*` 写链路。 |
 
-### 2.2 Syrgrid Lite 零内核驱动 ZIP 清单证明
-`build-lite.ps1` 在构建期（`-p:SyrgridEdition=Lite`）与打包后（`Assert-LiteZeroDriverAndNoLeak` + `New-LitePortableZip` 压缩包条目二次扫描）双重强制断言：若输出目录或 `SyrgridLite-Portable-win-x64.zip` 中出现以下任一违禁模式，构建立即抛错中止：
+### 2.2 ElkFlash Lite 零内核驱动 ZIP 清单证明
+`build-lite.ps1` 在构建期（`-p:ElkFlashEdition=Lite`）与打包后（`Assert-LiteZeroDriverAndNoLeak` + `New-LitePortableZip` 压缩包条目二次扫描）双重强制断言：若输出目录或 `ElkFlashLite-Portable-win-x64.zip` 中出现以下任一违禁模式，构建立即抛错中止：
 - 严禁目录：`worker/`、`wwwroot/`
 - 严禁文件模式：`CoreForge.Host.exe`、`*HardwareWorker*`、`*PawnIO*`、`*WinRing0*`、`RTCore64*`、`*.sys`、`EasyRCV3*`、`os-catalog.json`、`IntelMSR.bin`、`RyzenSMU.bin`、`AMDFamily17.bin`、`smu-co-table*.json`、`*.pdb`、`*.xml`、`*.map`
 
@@ -60,39 +60,39 @@ Syrgrid 是面向桌面与移动端玩家的**闭源商业级硬件调优与游�
 - **构建溯源清单字段规范**：每次运行 `build-portable.ps1`、`build-installer.ps1` 或 `build-lite.ps1` 均自动生成 UTF-8 无 BOM 的 `SHA256SUMS.txt` 与 `build-provenance.json`，其中 Pro 版 `workerSha256PinnedInHost` 字段精确记录编译进 `CoreForge.Host.exe` 内部的 `worker\CoreForge.HardwareWorker.exe` SHA-256 值，审计人员可直接运行 `(Get-FileHash .\worker\CoreForge.HardwareWorker.exe -Algorithm SHA256).Hash.ToLower()` 与 `build-provenance.json` 交叉核对，验证磁盘子进程防替换绑定生效。
 
 ### 2.4 `1,500+` 自动化测试套件分类统计与 CI 摘要证明机制
-在不公开业务源码的前提下，Syrgrid 通过两套测试工程（`CoreForge.Core.Tests` 与 `CoreForge.Engine.Tests`，共 **70+ 个专项测试类、800+ 个 `[Fact]`/`[Theory]` 测试入口、运行时展开 `1,500+` 条独立自动化断言用例**）覆盖全部安全护栏与硬件边界。每次正式发版可在 Release 附件中随 `build-provenance.json` 一并公开脱敏的 **CI 测试通过率摘要（Test Summary Attestation）**：
+在不公开业务源码的前提下，ElkFlash 通过两套测试工程（`CoreForge.Core.Tests` 与 `CoreForge.Engine.Tests`，共 **70+ 个专项测试类、800+ 个 `[Fact]`/`[Theory]` 测试入口、运行时展开 `1,500+` 条独立自动化断言用例**）覆盖全部安全护栏与硬件边界。每次正式发版可在 Release 附件中随 `build-provenance.json` 一并公开脱敏的 **CI 测试通过率摘要（Test Summary Attestation）**：
 
 | 测试域类别 | 覆盖的核心验证内容 | 代表性测试套件标识（仅公开分类名） |
 |---|---|---|
-| **五档核心调度 2.0 全拓扑与调度并发** | 覆盖单/双 CCD X3D、Zen5+Zen5c、Intel 12–14 代 P+E、Core Ultra 三层异构、Arrow Lake 无超线程、Lunar Lake 4P+4LP-E 防饥饿、`BootReservedLps` 防回退净化及实时进程软 `CpuSets` 下发回滚 | `ApexV9AndGentle2TopologyMatrixTests`, `PhaseV157SchedAndBenchmarkTests`, `FlexConcurrencyAndOptimizationEngineTests` |
-| **Lite/Pro 物理隔离与供应链安全加固** | 验证 `LiteRpcAllowlist` 默认拒绝门禁、跨版本更新包硬拦截、命名管道 DACL 权限收窄、`SYRGC1` 社区预设零信任沙箱、`SYRGM1` 签名发布清单、HTTPS 重定向跳数域名白名单与 SHA-256 强校验、自定义镜像 DNS 反 SSRF 拦截、重解析点（Symlink/Junction）防御 | `LiteEditionIsolationAndRpcTests`, `SecurityHardeningTests`, `SettingsAndUpdateTests`, `LicensingAndLiteAllowlistTests` |
+| **ElkCore 五档调度全拓扑与调度并发** | 覆盖单/双 CCD X3D、Zen5+Zen5c、Intel 12–14 代 P+E、Core Ultra 三层异构、Arrow Lake 无超线程、Lunar Lake 4P+4LP-E 防饥饿、`BootReservedLps` 防回退净化及实时进程软 `CpuSets` 下发回滚 | `ApexV9AndGentle2TopologyMatrixTests`, `PhaseV157SchedAndBenchmarkTests`, `FlexConcurrencyAndOptimizationEngineTests` |
+| **Lite/Pro 物理隔离与供应链安全加固** | 验证 `LiteRpcAllowlist` 默认拒绝门禁、跨版本更新包硬拦截、命名管道 DACL 权限收窄、`EFC1` 社区预设零信任沙箱、`EFM1` 签名发布清单、HTTPS 重定向跳数域名白名单与 SHA-256 强校验、自定义镜像 DNS 反 SSRF 拦截、重解析点（Symlink/Junction）防御 | `LiteEditionIsolationAndRpcTests`, `SecurityHardeningTests`, `SettingsAndUpdateTests`, `LicensingAndLiteAllowlistTests` |
 | **原生 NVIDIA 超频护栏与 45 秒熔断** | 验证频偏/功耗/温控硬件边界、GDDR6X/GDDR7 `+1500 MHz` ECC 回退告警、`>= 85°C` 满转覆盖、`100%` 锁上限向下限功、`gpu-applying.sentinel` 与 `nvlddmkm` TDR 自动熔断恢复 | `GpuSafetyGuardTests`, `GpuOverclockAndStartupGuardTests` |
 | **双平台 CPU / DDR5 调优安全与自愈** | 验证 AMD SMU / `AMD_ACPI` 原子事务编码、Intel MSR 锁位禁写、`cpu-applying.sentinel` 45 秒开机熔断、DDR4 / 焊死 LPDDR5X 固件写入阻断、笔记本 PMIC 锁压钳制与跨重启票据恢复 | `PhaseV16DualPlatformCpuOcTests`, `PhaseV14IntelOcWriteAndProtocolTests`, `DualPlatformMemoryOcTests`, `AutoOcRecoveryTests` |
 | **待机内存两段式净空与 PreCache 协同** | 验证 `MemoryPurgeLowPriorityStandbyList` 优先回收、30 分钟 PreCache 防误清保护窗与 `_cleanGate -> _stateGate` 并发无死锁/无竞态协议 | `StandbyMemoryServiceTests`, `GamePreCacheServiceTests` |
 | **PresentMon A-B-A 基准与系统重装隔离** | 验证 `P99 / P99.9` 与最慢 `1%` 双口径计算、A-B-A 基线漂移告警、模拟数据水印、CSV SHA-256 清单，以及重装工作台目标盘/缓存盘物理隔离与 `EasyRC.INI` 无损备份回滚 | `PresentMonBenchmarkTests`, `OsReinstallDomainTests`, `OsReinstallAndDriverContinuityTests`, `InstallerSafetyTests` |
 
 ### 2.5 第三方独立黑盒安全审计复现步骤（Sysinternals / VirusTotal）
-安全研究人员与评测机构可在隔离测试机上直接运行仓库内置的独立只读核验脚本 [`../tools/Verify-SyrgridTrust.ps1`](../tools/Verify-SyrgridTrust.ps1)（兼容 Windows PowerShell 5.1 与 PowerShell 7+，零系统修改），并配合下列标准化黑盒步骤独立验证 Syrgrid 的全部静态产物与运行时行为：
+安全研究人员与评测机构可在隔离测试机上直接运行仓库内置的独立只读核验脚本 [`../tools/Verify-ElkFlashTrust.ps1`](../tools/Verify-ElkFlashTrust.ps1)（兼容 Windows PowerShell 5.1 与 PowerShell 7+，零系统修改），并配合下列标准化黑盒步骤独立验证 ElkFlash 的全部静态产物与运行时行为：
 
 ```powershell
 # 一键执行发行包 SHA256SUMS 对账、Authenticode 状态核查、Lite 压缩包零驱动条目扫描及本机高危漏洞驱动缺席审计（支持附加 -JsonOutput 输出机读 JSON）
-powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-SyrgridTrust.ps1 -ArtifactsDir .\artifacts
+powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-ElkFlashTrust.ps1 -ArtifactsDir .\artifacts
 ```
 
 1. **静态哈希、导入表与多引擎查验**：
    - 使用 `Get-FileHash -Algorithm SHA256` 校验安装包/绿色包与 `SHA256SUMS.txt` 完全一致，并上传哈希或二进制至 **VirusTotal** 交叉核验。
-   - 使用 `dumpbin /imports` 或 **PE-bear / CFF Explorer** 检查可执行文件导入表与解压目录，确认 `SyrgridLite.exe` 零 `.sys` 驱动与零 `HardwareWorker`，确认 `Syrgrid Pro` 零 `WinRing0` 与零 `RTCore64.sys`。
+   - 使用 `dumpbin /imports` 或 **PE-bear / CFF Explorer** 检查可执行文件导入表与解压目录，确认 `ElkFlashLite.exe` 零 `.sys` 驱动与零 `HardwareWorker`，确认 `ElkFlash Pro` 零 `WinRing0` 与零 `RTCore64.sys`。
 2. **Sysinternals Process Monitor（`ProcMon.exe`）文件与注册表写入审计**：
-   - 配置过滤器：`Process Name` 为 `SyrgridLite.exe`、`CoreForge.Host.exe` 或 `CoreForge.HardwareWorker.exe`，且 `Operation` 包含 `WriteFile`、`RegSetValue`、`RegCreateKey`、`Load Image`。
+   - 配置过滤器：`Process Name` 为 `ElkFlashLite.exe`、`CoreForge.Host.exe` 或 `CoreForge.HardwareWorker.exe`，且 `Operation` 包含 `WriteFile`、`RegSetValue`、`RegCreateKey`、`Load Image`。
    - **预期可验证结论**：
-     - 启动游戏并激活 Syrgrid 核心调度期间，目标游戏进程空间内**零 Syrgrid DLL 加载事件（`Load Image`）**；
-     - 所有配置文件与写前快照仅落盘于 `%LOCALAPPDATA%\SyrgridLite\` 或 `%LOCALAPPDATA%\CoreForgeStudio\`；
+     - 启动游戏并激活 ElkCore 期间，目标游戏进程空间内**零 ElkFlash DLL 加载事件（`Load Image`）**；
+     - 所有配置文件与写前快照仅落盘于 `%LOCALAPPDATA%\ElkFlashLite\` 或 `%LOCALAPPDATA%\CoreForgeStudio\`；
      - 系统调优执行 `DryRun` 时**零 `RegSetValue` 事件**；执行 `Apply` 前必先在 `snapshots\` 生成时间戳 `.json` 快照，执行 `Rollback` 后对应注册表键值精确恢复原值。
 3. **Sysinternals Process Explorer / `accesschk.exe` 进程句柄与管道 ACL 审计（Pro）**：
    - 检查 `CoreForge.HardwareWorker.exe` 的命名管道安全描述符：`accesschk64.exe -w \Device\NamedPipe\CoreForge*`（或通过 Process Explorer 查看 Security 标签），验证仅 `BUILTIN\Administrators` 与 `NT AUTHORITY\SYSTEM` 拥有读写权限，普通 Medium-IL 进程无法打开该管道。
-   - 在 Syrgrid Pro 顶栏关闭硬件监控开关，在 Process Explorer 中确认 `CoreForge.HardwareWorker.exe` 立即退出且所有 `PawnIO` 设备句柄彻底归零。
+   - 在 ElkFlash Pro 顶栏关闭硬件监控开关，在 Process Explorer 中确认 `CoreForge.HardwareWorker.exe` 立即退出且所有 `PawnIO` 设备句柄彻底归零。
 4. **Windows 防火墙离线断网与 `TCPView.exe` 零遥测审计**：
-   - 在 `TCPView.exe` 或 Wireshark 中监控 `SyrgridLite.exe` / `CoreForge.Host.exe`：关闭“启动时自动检查更新”后，应用在完整运行周期内**零出站 TCP/UDP 连接**；在 Windows 防火墙完全阻断其出站联网后，所有监控、核心调度、显卡超频、内存测速与 PresentMon 报告导出均可独立离线运行。
+   - 在 `TCPView.exe` 或 Wireshark 中监控 `ElkFlashLite.exe` / `CoreForge.Host.exe`：关闭“启动时自动检查更新”后，应用在完整运行周期内**零出站 TCP/UDP 连接**；在 Windows 防火墙完全阻断其出站联网后，所有监控、ElkCore、显卡超频、内存测速与 PresentMon 报告导出均可独立离线运行。
 
 ---
 
@@ -102,7 +102,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-SyrgridTrust.
 `build-portable.ps1` 与 `build-installer.ps1` 内部具有严格的**混淆 -> 签名 -> 哈希固化**依赖链：
 1. 编译 `worker\CoreForge.HardwareWorker.exe` -> 执行可选 `-ObfuscatorCommand` -> **签署 `CoreForge.HardwareWorker.exe`** -> 计算签名后二进制的最终 `$workerExeSha256`；
 2. 将 `$workerExeSha256` 写入临时 `BuildHardeningSecrets.g.cs` 并编译进 `CoreForge.Host.exe` -> 执行可选 `-ObfuscatorCommand` -> **签署 `CoreForge.Host.exe`**；
-3. 洁净暂存生成 `Syrgrid-Portable-win-x64.zip` 与内嵌 `payload.zip` -> 编译单文件 `Syrgrid-Setup-win-x64.exe` -> **签署 `Syrgrid-Setup-win-x64.exe`** -> 输出 `SHA256SUMS.txt` 与 `build-provenance.json`。
+3. 洁净暂存生成 `ElkFlash-Portable-win-x64.zip` 与内嵌 `payload.zip` -> 编译单文件 `ElkFlash-Setup-win-x64.exe` -> **签署 `ElkFlash-Setup-win-x64.exe`** -> 输出 `SHA256SUMS.txt` 与 `build-provenance.json`。
 
 > **关键运维铁律**：**严禁在 `build-portable.ps1` / `build-installer.ps1` 执行完毕后，单独在外部手工对 `worker\CoreForge.HardwareWorker.exe` 补签 Authenticode 签名。** 外部事后补签会改变 `HardwareWorker.exe` 的 PE 文件字节与 SHA-256，导致 `CoreForge.Host.exe` 运行时防替换哈希校验拒绝启动子进程。所有签名必须通过构建脚本原生参数一次性流水线完成。
 
@@ -114,36 +114,36 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-SyrgridTrust.
 Get-ChildItem Cert:\CurrentUser\My -CodeSigningCert |
     Select-Object Subject, Issuer, NotAfter, Thumbprint
 
-# 2. 一键构建并签署 Syrgrid Pro（便携目录 + Portable ZIP + 单文件 Setup.exe）
+# 2. 一键构建并签署 ElkFlash Pro（便携目录 + Portable ZIP + 单文件 Setup.exe）
 powershell -ExecutionPolicy Bypass -File E:\CoreForgeStudio\build-installer.ps1 `
     -ArtifactsDir "artifacts" `
     -SignCertThumbprint "<40位证书SHA1指纹>" `
     -TimestampUrl "http://timestamp.digicert.com"
 
-# 3. 一键构建并签署 Syrgrid Lite（零驱动便携目录 + Lite Portable ZIP）
+# 3. 一键构建并签署 ElkFlash Lite（零驱动便携目录 + Lite Portable ZIP）
 powershell -ExecutionPolicy Bypass -File E:\CoreForgeStudio\build-lite.ps1 `
-    -OutDir "artifacts\SyrgridLite-win-x64" `
-    -ZipOutPath "artifacts\SyrgridLite-Portable-win-x64.zip" `
+    -OutDir "artifacts\ElkFlashLite-win-x64" `
+    -ZipOutPath "artifacts\ElkFlashLite-Portable-win-x64.zip" `
     -SignCertThumbprint "<40位证书SHA1指纹>" `
     -TimestampUrl "http://timestamp.digicert.com"
 ```
 
 ### 3.3 方式 B：受保护 CI 环境下的 PFX 证书签名（密码走环境变量零明文泄露）
-`build-installer.ps1`、`build-portable.ps1` 与 `build-lite.ps1` 原生支持从环境变量 `$env:SYRGRID_SIGN_PFX_PASSWORD` 读取证书口令，避免密码出现在命令行历史或 CI 日志中：
+`build-installer.ps1`、`build-portable.ps1` 与 `build-lite.ps1` 原生支持从环境变量 `$env:ELKFLASH_SIGN_PFX_PASSWORD` 读取证书口令，避免密码出现在命令行历史或 CI 日志中：
 
 ```powershell
 # 在隔离发版机或受保护 Runner 中通过环境变量注入 PFX 密码（勿写入脚本或仓库）
-$env:SYRGRID_SIGN_PFX_PASSWORD = "<运行时机密注入>"
+$env:ELKFLASH_SIGN_PFX_PASSWORD = "<运行时机密注入>"
 
 powershell -ExecutionPolicy Bypass -File E:\CoreForgeStudio\build-installer.ps1 `
-    -SignPfxPath "C:\SecureVault\syrgrid-codesign.pfx" `
+    -SignPfxPath "C:\SecureVault\elkflash-codesign.pfx" `
     -TimestampUrl "http://timestamp.digicert.com"
 
 powershell -ExecutionPolicy Bypass -File E:\CoreForgeStudio\build-lite.ps1 `
-    -SignPfxPath "C:\SecureVault\syrgrid-codesign.pfx" `
+    -SignPfxPath "C:\SecureVault\elkflash-codesign.pfx" `
     -TimestampUrl "http://timestamp.digicert.com"
 
-Remove-Item Env:\SYRGRID_SIGN_PFX_PASSWORD -ErrorAction SilentlyContinue
+Remove-Item Env:\ELKFLASH_SIGN_PFX_PASSWORD -ErrorAction SilentlyContinue
 ```
 
 ### 3.4 方式 C：微软 Azure Trusted Signing（`Azure.CodeSigning.Dlib` 云端 HSM）集成规范
@@ -161,8 +161,8 @@ Remove-Item Env:\SYRGRID_SIGN_PFX_PASSWORD -ErrorAction SilentlyContinue
 $targets = @(
     "artifacts\CoreForgeStudio-win-x64\worker\CoreForge.HardwareWorker.exe",
     "artifacts\CoreForgeStudio-win-x64\CoreForge.Host.exe",
-    "artifacts\Syrgrid-Setup-win-x64.exe",
-    "artifacts\SyrgridLite-win-x64\SyrgridLite.exe"
+    "artifacts\ElkFlash-Setup-win-x64.exe",
+    "artifacts\ElkFlashLite-win-x64\ElkFlashLite.exe"
 )
 
 # 1. PowerShell Authenticode 状态与时间戳证书（TimeStamperCertificate）非空核验
