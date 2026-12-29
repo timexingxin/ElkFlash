@@ -12,7 +12,7 @@
 </p>
 
 <p>
-  <a href="https://elkflash.com"><strong>官方网站</strong></a> &nbsp;·&nbsp;
+  <a href="https://elkflash.com/"><strong>ElkFlash 官网</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/timexingxin/ElkFlash/releases/tag/v2.0.0"><strong>下载 v2.0.0</strong></a> &nbsp;·&nbsp;
   <a href="./SECURITY-AND-TRUST.md"><strong>安全与信任披露</strong></a> &nbsp;·&nbsp;
   <a href="./tools/Verify-ElkFlashTrust.ps1"><strong>MIT 静态 PE 审计脚本</strong></a> &nbsp;·&nbsp;
