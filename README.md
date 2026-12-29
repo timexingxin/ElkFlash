@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="assets/logo.png" width="96" alt="Syrgrid Logo" />
+<img src="assets/logo.png" width="96" alt="ElkFlash Logo" />
 
-# Syrgrid
+# ElkFlash (Syrgrid)
 
 **面向 AMD / Intel / NVIDIA Windows 平台的确定性游戏核心调度与低延迟调优工作台**
 
@@ -12,7 +12,7 @@
 </p>
 
 <p>
-  <a href="https://syrgrid.vercel.app"><strong>官方网站</strong></a> &nbsp;·&nbsp;
+  <a href="https://elkflash.com/"><strong>ElkFlash 官网</strong></a> &nbsp;·&nbsp;
   <a href="https://github.com/timexingxin/Syrgrid/releases/tag/v1.9.8"><strong>下载 v1.9.8</strong></a> &nbsp;·&nbsp;
   <a href="./SECURITY-AND-TRUST.md"><strong>安全与信任披露</strong></a> &nbsp;·&nbsp;
   <a href="./tools/Verify-SyrgridTrust.ps1"><strong>MIT 静态 PE 审计脚本</strong></a> &nbsp;·&nbsp;
@@ -21,7 +21,7 @@
 
 </div>
 
-> **仓库性质声明（闭源商业软件发布仓 + MIT 开源验证层）**：本仓库为 Syrgrid 桌面客户端的官方发行说明、安全文档与独立验证工具仓，**不含 C#/TypeScript 客户端闭源源码**。为降低闭源系统工具的信任门槛，本仓库以 **MIT 协议** 开源独立内容级静态 PE/导入表校验脚本（[`tools/Verify-SyrgridTrust.ps1`](./tools/Verify-SyrgridTrust.ps1)）与 Lite 允许写入的完整系统调优声明式清单（[`open-specs/lite-safe-tweaks-manifest.json`](./open-specs/lite-safe-tweaks-manifest.json)）；软件使用条款、硬件免责与第三方开源许可（含 MPL-2.0）见 [`LICENSE`](./LICENSE) 与 [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md)。
+> **仓库性质声明（闭源商业软件发布仓 + MIT 开源验证层）**：本仓库为 **ElkFlash（Elk Flash / ElkFlash Optimizer，原工程名 Syrgrid）** 桌面客户端的官方发行说明、安全文档与独立验证工具仓（官方网站：[https://elkflash.com/](https://elkflash.com/)），**不含 C#/TypeScript 客户端闭源源码**。为降低闭源系统工具的信任门槛，本仓库以 **MIT 协议** 开源独立内容级静态 PE/导入表校验脚本（[`tools/Verify-SyrgridTrust.ps1`](./tools/Verify-SyrgridTrust.ps1)）与 Lite 允许写入的完整系统调优声明式清单（[`open-specs/lite-safe-tweaks-manifest.json`](./open-specs/lite-safe-tweaks-manifest.json)）；软件使用条款、硬件免责与第三方开源许可（含 MPL-2.0）见 [`LICENSE`](./LICENSE) 与 [`THIRD-PARTY-NOTICES.md`](./THIRD-PARTY-NOTICES.md)。
 
 ---
 
