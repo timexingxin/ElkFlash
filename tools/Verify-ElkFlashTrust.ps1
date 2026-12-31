@@ -1231,7 +1231,10 @@ function Format-FormFactorToken {
 }
 
 function Get-BenchmarkProofCanonicalSeal {
-    param([Parameter(Mandatory = $true)]$Pack)
+    param(
+        [Parameter(Mandatory = $true)]$Pack,
+        [Parameter(Mandatory = $false)][string]$HeaderPrefix = "ELKFLASH-BENCH-PROOF-V"
+    )
     $hw = Get-JsonProp -Object $Pack -Name "hardwareProfile"
     $rep = Get-JsonProp -Object $Pack -Name "reproducibility"
     $runsRaw = Get-JsonProp -Object $Pack -Name "runs"
@@ -1244,7 +1247,7 @@ function Get-BenchmarkProofCanonicalSeal {
 
     $schemaVer = ([int](Get-JsonProp -Object $Pack -Name "schemaVersion" -Default 1)).ToString($Inv)
     $genStr = Format-CanonicalTimestamp -Value (Get-JsonProp -Object $Pack -Name "generatedAtUtc")
-    [void]$sb.Append("ELKFLASH-BENCH-PROOF-V").Append($schemaVer).Append($lf)
+    [void]$sb.Append($HeaderPrefix).Append($schemaVer).Append($lf)
     [void]$sb.Append("gen=").Append($genStr).Append($lf)
     [void]$sb.Append("app=").Append([string](Get-JsonProp -Object $Pack -Name "appVersion" -Default "")).Append("|pm=").Append([string](Get-JsonProp -Object $Pack -Name "presentMonVersion" -Default "")).Append($lf)
     [void]$sb.Append("exe=").Append([string](Get-JsonProp -Object $Pack -Name "gameExe" -Default "")).Append("|base=").Append([string](Get-JsonProp -Object $Pack -Name "baselineModeTag" -Default "")).Append("|tuned=").Append([string](Get-JsonProp -Object $Pack -Name "tunedModeTag" -Default "")).Append("|note=").Append([string](Get-JsonProp -Object $Pack -Name "sceneNote" -Default "")).Append($lf)
@@ -2109,9 +2112,16 @@ if ([string]::IsNullOrWhiteSpace($BenchmarkProofJson)) {
             $ProofReport.sealValid = $false
             $Failures.Add("Benchmark proof pack contains missing or malformed proofSealSha256.")
         } else {
-            $expectedSeal = Get-BenchmarkProofCanonicalSeal -Pack $pack
-            $ProofReport.expectedSealSha256 = $expectedSeal
+            $expectedSeal = Get-BenchmarkProofCanonicalSeal -Pack $pack -HeaderPrefix "ELKFLASH-BENCH-PROOF-V"
             $sealMatches = Test-ConstantTimeHexEquals -Left $expectedSeal -Right $actualSeal
+            if (-not $sealMatches) {
+                $legacyExpectedSeal = Get-BenchmarkProofCanonicalSeal -Pack $pack -HeaderPrefix "SYRGRID-BENCH-PROOF-V"
+                if (Test-ConstantTimeHexEquals -Left $legacyExpectedSeal -Right $actualSeal) {
+                    $sealMatches = $true
+                    $expectedSeal = $legacyExpectedSeal
+                }
+            }
+            $ProofReport.expectedSealSha256 = $expectedSeal
             $ProofReport.sealValid = $sealMatches
             if (-not $sealMatches) {
                 $proofFailed = $true

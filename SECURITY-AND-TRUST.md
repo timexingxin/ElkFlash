@@ -1,8 +1,8 @@
 <p><kbd><a href="./README.md">← 返回主页</a></kbd> &nbsp; <strong>简体中文</strong> · <a href="./SECURITY-AND-TRUST.en.md">English</a></p>
 
-# ElkFlash (v2.0.0) 安全架构、权限边界与可核验信任说明
+# ElkFlash (v2.1.0) 安全架构、权限边界与可核验信任说明
 
-本文档面向安全审计人员、高级硬件玩家及普通用户，**如实披露** ElkFlash `v2.0.0` 的进程隔离、内核驱动清单、管理员权限边界、网络行为、本地保护机制以及当前的代码签名与开源验证层状态。
+本文档面向安全审计人员、高级硬件玩家及普通用户，**如实披露** ElkFlash `v2.1.0` 的进程隔离、内核驱动清单、管理员权限边界、网络行为、本地保护机制以及当前的代码签名与开源验证层状态。
 
 ---
 
@@ -19,7 +19,7 @@
 | 游戏调度与系统优化 | 仅调用公开 Win32 用户态调度 API（不注入 DLL、不 Hook、不读游戏内存）；110 项透明安全调优白名单（`open-specs/lite-safe-tweaks-manifest.json`） | 完整 ElkCore 五档调度、系统内核调优与硬件底层超频 |
 | 数据目录 / 自启 / 更新隔离 | `%LOCALAPPDATA%\ElkFlashLite`；`\ElkFlashLite\Autostart`（`LeastPrivilege`）；仅接收 `ElkFlashLite-*` 更新包并硬拦截 Pro 包 | `%LOCALAPPDATA%\CoreForgeStudio`；`\CoreForgeStudio\Autostart`（`HighestAvailable`）；仅接收 Pro 更新包并排除 Lite 包 |
 
-> 两个版本可共存于同一台 Windows 电脑，配置目录、单实例互斥量、计划任务与在线更新通道均完全隔离，不会互相覆盖或误升。
+> 两个版本可同机安装：配置目录、单实例互斥量、计划任务与在线更新通道彼此独立隔离（不会互相覆盖或误升）；若双版同时运行，Lite 会在 Pro 启用 ElkCore 调度时自动还原并退让调度权，且 IFEO 优先级、时钟守护与内存预热保护窗均具备跨版归属协调。但鉴于注册表、BCD、NVIDIA DRS 与系统电源/时钟策略作用于同一操作系统全局环境，日常使用建议同一时间仅运行其中一个版本。
 
 ---
 

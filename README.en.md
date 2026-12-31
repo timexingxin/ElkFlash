@@ -13,7 +13,7 @@
 
 <p>
   <a href="https://elkflash.com/en/"><strong>ElkFlash Official Website</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/timexingxin/ElkFlash/releases/tag/v2.0.0"><strong>Download v2.0.0</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/timexingxin/ElkFlash/releases/tag/v2.1.0"><strong>Download v2.1.0</strong></a> &nbsp;·&nbsp;
   <a href="./SECURITY-AND-TRUST.en.md"><strong>Security &amp; Trust</strong></a> &nbsp;·&nbsp;
   <a href="./tools/Verify-ElkFlashTrust.ps1"><strong>MIT Static PE Auditor</strong></a> &nbsp;·&nbsp;
   <a href="./open-specs/lite-safe-tweaks-manifest.json"><strong>Open Lite Tweaks Manifest</strong></a>
@@ -50,7 +50,7 @@ On modern heterogeneous CPUs (AMD single/dual-CCD 3D V-Cache and Intel 12th–15
 2. **Anti-Cheat Disclaimer**: ElkFlash never injects DLLs, never hooks rendering pipelines, and never reads or writes game process memory; it relies strictly on documented Windows user-mode scheduling and official vendor driver APIs. **However, ElkFlash is not endorsed, certified, or affiliated with any anti-cheat vendor (ACE, Riot Vanguard, EAC, BattlEye).** Anti-cheat policies may change without notice; using scheduling tools with protected games is strictly at your own risk.
 3. **Hardware & Firmware Risk (Pro Only)**: CPU undervolting/power limits, GPU overclocking, and DDR5 timing tuning depend on individual silicon quality and cooling and may cause instability or boot failures requiring Clear CMOS. All hardware writes are user-initiated and preceded by local snapshots.
 4. **Compliance Policy (Zero Modded OS Images / Zero KMS Activation)**: ElkFlash **never hosts, bundles, redistributes, or vouches for third-party modified Windows images** (the Pro reinstall helper accepts official Microsoft BYO-ISOs / user-supplied local images only) and **has completely removed all public/custom KMS activation and `/skms` execution paths** (the UI license panel provides read-only Windows SLC inspection with a link to Windows Activation Settings; Pro retains only a guarded local diagnostic and optional genuine retail/OEM key backend interface protected against overwriting permanent licenses).
-5. **Internal Verification Scope**: The `4,536` automated tests and code reviews cited in release notes reflect internal engineering verification rather than a published third-party audit report. External reviewers can independently inspect released archives using the MIT-licensed static PE auditor below, Sysinternals `ProcMon`, and VirusTotal.
+5. **Internal Verification Scope**: The `4,821` automated tests and code reviews cited in release notes reflect internal engineering verification rather than a published third-party audit report. External reviewers can independently inspect released archives using the MIT-licensed static PE auditor below, Sysinternals `ProcMon`, and VirusTotal.
 
 ---
 
@@ -60,10 +60,12 @@ On modern heterogeneous CPUs (AMD single/dual-CCD 3D V-Cache and Intel 12th–15
 | :--- | :--- | :--- |
 | **Kernel Drivers** | **Physically Zero** (0 `.sys`, 0 `PawnIO`, 0 `HardwareWorker`) | On-demand open-source signed **PawnIO** (strictly 0 `WinRing0` / `RTCore64`) |
 | **Startup Privileges** | `asInvoker` (standard user, zero startup UAC prompt) | `requireAdministrator` (hardware worker toggleable from toolbar) |
-| **ElkCore** | 3 user-mode tiers (`G0 Gentle` / `S1 Focus` / `D2 Dual-Engine`) + Core Pool | Full 5 tiers (adds `X3 Apex` & `P0 PureCore`) + MSI interrupt pinning |
+| **ElkCore** | Pick by goal (Balanced / Steadiest) or one of 3 user-mode tiers (`G0 Gentle` / `S1 Focus` / `D2 Dual-Engine`) + Core Pool | Pick by goal (Balanced / Steadiest) or any of 5 tiers (adds `X3 Apex` & `P0 PureCore`) + MSI interrupt pinning |
 | **OS Tuning** | 110 declarative safe rules ([`open-specs/`](./open-specs/lite-safe-tweaks-manifest.json)) | Full 394 OS tweaks + NVIDIA DRS profiles + PresentMon A-B-A lab |
 | **Hardware OC / GPU** | Excluded at build time & hard-blocked server-side | AMD SMU/APCB, 10 allowlisted Intel MSRs (6 writable), native NVAPI GPU OC & fan control |
 | **Pricing & License** | Free forever · Proprietary EULA ([`LICENSE`](./LICENSE)) | Free preview now · Proprietary EULA ([`LICENSE`](./LICENSE)) |
+
+> **Side-by-Side Coexistence Note**: Lite and Pro keep isolated data folders, scheduled tasks, and update channels, and Lite automatically yields active ElkCore scheduling when Pro is scheduling; because OS registry/BCD/driver settings apply system-wide, running one edition at a time is recommended for daily use.
 
 <div align="center">
   <img src="assets/scheduler.webp" width="96%" alt="ElkCore" />
@@ -72,17 +74,17 @@ On modern heterogeneous CPUs (AMD single/dual-CCD 3D V-Cache and Intel 12th–15
 
 ---
 
-## 4. Download `v2.0.0` & Offline Static Verification
+## 4. Download `v2.1.0` & Offline Static Verification
 
-> Official binaries are published via [GitHub Releases `v2.0.0`](https://github.com/timexingxin/ElkFlash/releases/tag/v2.0.0). Every archive includes `LICENSE`, `THIRD-PARTY-NOTICES.md`, `SECURITY-AND-TRUST.md`, `SHA256SUMS.txt`, and `build-provenance.json`.
+> Official binaries are published via [GitHub Releases `v2.1.0`](https://github.com/timexingxin/ElkFlash/releases/tag/v2.1.0). Every archive includes `LICENSE`, `THIRD-PARTY-NOTICES.md`, `SECURITY-AND-TRUST.md`, `SHA256SUMS.txt`, and `build-provenance.json`.
 
 | Release Asset | Target Audience | Size | SHA-256 Checksum | Download |
 | :--- | :--- | :--- | :--- | :--- |
-| **ElkFlash Lite (Zero-Driver)** | Most competitive gamers (no startup UAC) | `73.02 MB` | `667346b6c4dccded9a09ab4ef2aafa62ae93692a52505a199df2134dda1d6d11` | [`ElkFlashLite-Portable-win-x64.zip`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/ElkFlashLite-Portable-win-x64.zip) |
-| **ElkFlash Pro Installer** | Full hardware & benchmark workbench | `192.77 MB` | `3817f3a28012c21b54969e51542cfb6845e179d8b73af91011eddbaeb10c8bec` | [`ElkFlash-Setup-win-x64.exe`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/ElkFlash-Setup-win-x64.exe) |
-| **ElkFlash Pro Portable** | USB / portable evaluation | `120.15 MB` | `b4b41c960cde1acc0ab0a92506134fadbe4aab7ce36a9fe2bd31979b7c7361ea` | [`ElkFlash-Portable-win-x64.zip`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/ElkFlash-Portable-win-x64.zip) |
-| **Unified Checksums** | Offline verification | `289 B` | `7101f78aaf71ffbd0092e70137bf0eb1bc7be996e1a8623c1e2c9fa38b948801` | [`SHA256SUMS.txt`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/SHA256SUMS.txt) |
-| **ES256 Signed Manifest** | Signature verification | `712 B` | `6d7f2f9ad81aa91a751246a5a19811e3ed62b0b8c46bc1b71d960d2a99f5f860` | [`release-manifest.efm1`](https://github.com/timexingxin/ElkFlash/releases/download/v2.0.0/release-manifest.efm1) |
+| **ElkFlash Lite (Zero-Driver)** | Most competitive gamers (no startup UAC) | `74.23 MB` | `17f8d720f3f60a4aa3cf1112ca286794f84a80140598cf8c3ca03d237c5b44a4` | [`ElkFlashLite-Portable-win-x64.zip`](https://github.com/timexingxin/ElkFlash/releases/download/v2.1.0/ElkFlashLite-Portable-win-x64.zip) |
+| **ElkFlash Pro Installer** | Full hardware & benchmark workbench | `195.78 MB` | `9298743338cb505e1a7a2ab472e8414fa4f4c1c98a541b333fd28c97f77f64d0` | [`ElkFlash-Setup-win-x64.exe`](https://github.com/timexingxin/ElkFlash/releases/download/v2.1.0/ElkFlash-Setup-win-x64.exe) |
+| **ElkFlash Pro Portable** | USB / portable evaluation | `123.12 MB` | `9ebb4629843ce17b31c1c1823677f6edb5e242046a7428f145e6ef6d0cc76a7a` | [`ElkFlash-Portable-win-x64.zip`](https://github.com/timexingxin/ElkFlash/releases/download/v2.1.0/ElkFlash-Portable-win-x64.zip) |
+| **Unified Checksums** | Offline verification | `289 B` | `1523b615dbe599f27c56a81c5e9184d52d6c6246833f344ad7861536b85cf0a8` | [`SHA256SUMS.txt`](https://github.com/timexingxin/ElkFlash/releases/download/v2.1.0/SHA256SUMS.txt) |
+| **ES256 Signed Manifest** | Signature verification | `712 B` | `cd2e3396fb0f8ae48e5ad7e8ac7f3344022af880de346f56c386acdfd35ff12d` | [`release-manifest.efm1`](https://github.com/timexingxin/ElkFlash/releases/download/v2.1.0/release-manifest.efm1) |
 
 - **ES256 Release Manifest Public Key Fingerprint (SPKI SHA-256, `keyId: elkflash-release-2026-v1`)**: `c75d6031a0ecfc9ce52e96fb21d38bdb03aa4906d456d870fad6b623a5468206` (matches [`/.well-known/elkflash-release-signing-key.txt`](https://elkflash.com/.well-known/elkflash-release-signing-key.txt) and the key embedded in `Verify-ElkFlashTrust.ps1`)
 - **Pinned Embedded Third-Party Signed Binaries (verified via `WinVerifyTrust` prior to execution)**:

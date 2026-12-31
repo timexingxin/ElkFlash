@@ -1,8 +1,8 @@
 <p><kbd><a href="./README.en.md">← Back to Home</a></kbd> &nbsp; <a href="./SECURITY-AND-TRUST.md">简体中文</a> · <strong>English</strong></p>
 
-# ElkFlash (v2.0.0) Security Architecture, Privilege Boundaries &amp; Verifiable Trust Disclosure
+# ElkFlash (v2.1.0) Security Architecture, Privilege Boundaries &amp; Verifiable Trust Disclosure
 
-This document provides security auditors, hardware enthusiasts, and everyday gamers with an **honest, verifiable disclosure** of ElkFlash `v2.0.0`'s process isolation model, kernel-driver inventory, administrator privilege boundaries, network behavior, local safety circuit breakers, current Authenticode signing posture, and MIT-licensed open verification tools.
+This document provides security auditors, hardware enthusiasts, and everyday gamers with an **honest, verifiable disclosure** of ElkFlash `v2.1.0`'s process isolation model, kernel-driver inventory, administrator privilege boundaries, network behavior, local safety circuit breakers, current Authenticode signing posture, and MIT-licensed open verification tools.
 
 ---
 
@@ -19,7 +19,7 @@ To serve mainstream competitive players who demand **zero kernel drivers, zero s
 | Game Scheduling &amp; System Tuning | Calls documented Win32 user-mode scheduling APIs only (zero DLL injection, zero hooking, zero game memory reads); 110 declarative safe rules (`open-specs/lite-safe-tweaks-manifest.json`) | Full 5-tier ElkCore, granular Windows kernel tuning matrix, and low-level silicon tuning |
 | Data / Autostart / Update Isolation | `%LOCALAPPDATA%\ElkFlashLite`; `\ElkFlashLite\Autostart` (`LeastPrivilege`); accepts `ElkFlashLite-*` update packages only and hard-blocks Pro packages | `%LOCALAPPDATA%\CoreForgeStudio`; `\CoreForgeStudio\Autostart` (`HighestAvailable`); accepts Pro update packages only and excludes Lite packages |
 
-> Both editions can coexist side-by-side on the same Windows machine. Configuration folders, single-instance mutexes, scheduled tasks, and in-app update channels are completely isolated so neither edition overwrites or cross-grades the other.
+> Both editions can be installed side-by-side on the same Windows PC: configuration folders, single-instance mutexes, scheduled tasks, and in-app update channels are strictly isolated so neither edition overwrites or cross-grades the other. When both run concurrently, Lite automatically restores and yields active ElkCore scheduling to Pro while coordinating IFEO ownership, timer-resolution guards, and Standby/PreCache protection windows; however, because registry, BCD, NVIDIA DRS, and OS power/timer policies act on the shared Windows installation, running one edition at a time is recommended for daily use.
 
 ---
 

@@ -20,6 +20,10 @@ ElkFlash (CoreForge Studio) includes or interacts with third-party open-source a
 - **React & ReactDOM** (`18.3.1`) — Copyright (c) Meta Platforms, Inc. and affiliates — **MIT License** (<https://github.com/facebook/react/blob/main/LICENSE>)
 - **lucide-react** (`0.460.0`) — Copyright (c) Lucide Contributors — **ISC License** (<https://github.com/lucide-icons/lucide/blob/main/LICENSE>)
 - **@fontsource/geist & @fontsource/geist-mono** (`5.3.0`) — Copyright (c) Vercel, Inc. — **SIL Open Font License 1.1 / MIT** (<https://github.com/vercel/geist-font>)
+- **Manrope** (variable Latin subset, bundled in ElkFlash Lite) — Copyright (c) Mikhail Sharanda — **SIL Open Font License 1.1** (`public/licenses/manrope-OFL.txt`)
+- **Doto** (variable Latin display numerals, bundled in ElkFlash Lite) — Copyright (c) Óliver Lalan — **SIL Open Font License 1.1** (`public/licenses/doto-OFL.txt`)
+- **Noto Sans SC** (variable subset, bundled in ElkFlash Lite and Pro) — Copyright (c) Google LLC / Adobe — **SIL Open Font License 1.1** (`public/licenses/noto-sans-sc-OFL.txt`)
+- **Phosphor Icons** (`2.1`, path data of 22 icons, bundled in ElkFlash Pro) — Copyright (c) Phosphor Icons — **MIT License** (`public/licenses/phosphor-MIT.txt`)
 - **Tailwind CSS** (`3.4.17`) — Copyright (c) Tailwind Labs, Inc. — **MIT License** (<https://github.com/tailwindlabs/tailwindcss/blob/master/LICENSE>)
 
 ---

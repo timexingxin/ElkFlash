@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "product": "ElkFlash Lite",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "license": "MIT (manifest specification only; see LICENSE Section A)",
   "generatedFrom": "CoreForge.Core.SystemTune.TuneCatalog + CoreForge.Core.Licensing.LiteRpcAllowlist",
   "summary": {
