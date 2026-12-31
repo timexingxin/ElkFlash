@@ -49,7 +49,7 @@ jobs:
             'README.en.md',
             'SECURITY-AND-TRUST.md',
             'SECURITY-AND-TRUST.en.md',
-            'tools/Verify-SyrgridTrust.ps1',
+            'tools/Verify-ElkFlashTrust.ps1',
             'open-specs/README.md',
             'open-specs/lite-safe-tweaks-manifest.json'
           )
@@ -104,26 +104,26 @@ jobs:
           }
           Write-Host "Bilingual README parity ($($zhHashes.Count) aligned SHA-256 digests), compliance scan, and all relative links PASSED."
 
-      - name: Parse Verify-SyrgridTrust.ps1 static PE auditor
+      - name: Parse Verify-ElkFlashTrust.ps1 static PE auditor
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           $tokens = $null
           $errors = $null
-          $scriptPath = (Resolve-Path 'tools/Verify-SyrgridTrust.ps1').Path
+          $scriptPath = (Resolve-Path 'tools/Verify-ElkFlashTrust.ps1').Path
           [void][System.Management.Automation.Language.Parser]::ParseFile($scriptPath, [ref]$tokens, [ref]$errors)
           if ($errors.Count -gt 0) {
             $msg = ($errors | ForEach-Object { "$($_.Extent.StartLineNumber): $($_.Message)" }) -join "`n"
-            throw "PowerShell syntax errors in Verify-SyrgridTrust.ps1:`n$msg"
+            throw "PowerShell syntax errors in Verify-ElkFlashTrust.ps1:`n$msg"
           }
           $src = Get-Content -LiteralPath $scriptPath -Raw -Encoding UTF8
           if ($src -match 'Assembly\]::Load(?:From|File|WithPartialName)?\(|Assembly\.Load(?:From|File)?\(|ReflectionOnlyLoad(?:From)?\(') {
-            throw "Forbidden Assembly.Load invocation detected in Verify-SyrgridTrust.ps1"
+            throw "Forbidden Assembly.Load invocation detected in Verify-ElkFlashTrust.ps1"
           }
           if ($src -notmatch 'Subsystem\s*-eq\s*1' -or $src -notmatch 'ntoskrnl\.exe') {
-            throw "Expected content-level PE Subsystem==1 native driver check in Verify-SyrgridTrust.ps1"
+            throw "Expected content-level PE Subsystem==1 native driver check in Verify-ElkFlashTrust.ps1"
           }
-          Write-Host "Verify-SyrgridTrust.ps1 AST parse and zero-Assembly.Load static check PASSED."
+          Write-Host "Verify-ElkFlashTrust.ps1 AST parse and zero-Assembly.Load static check PASSED."
   verify-latest-release:
     # Runs the verifier end-to-end against the real assets of the latest GitHub Release,
     # under both PowerShell 7 and Windows PowerShell 5.1, so a verifier change that breaks on real packages fails CI.
@@ -147,27 +147,27 @@ jobs:
       - name: Run verifier (PowerShell 7)
         shell: pwsh
         run: |
-          pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/Verify-SyrgridTrust.ps1 -ArtifactsDir release-artifacts
-          if ($LASTEXITCODE -ne 0) { throw "Verify-SyrgridTrust.ps1 failed under PowerShell 7 (exit $LASTEXITCODE)" }
+          pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/Verify-ElkFlashTrust.ps1 -ArtifactsDir release-artifacts
+          if ($LASTEXITCODE -ne 0) { throw "Verify-ElkFlashTrust.ps1 failed under PowerShell 7 (exit $LASTEXITCODE)" }
 
       - name: Run verifier (Windows PowerShell 5.1)
         shell: pwsh
         run: |
-          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-SyrgridTrust.ps1 -ArtifactsDir release-artifacts
-          if ($LASTEXITCODE -ne 0) { throw "Verify-SyrgridTrust.ps1 failed under Windows PowerShell 5.1 (exit $LASTEXITCODE)" }
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\tools\Verify-ElkFlashTrust.ps1 -ArtifactsDir release-artifacts
+          if ($LASTEXITCODE -ne 0) { throw "Verify-ElkFlashTrust.ps1 failed under Windows PowerShell 5.1 (exit $LASTEXITCODE)" }
 
       - name: Negative test - missing signed manifest must fail closed
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           New-Item -ItemType Directory -Force -Path no-manifest | Out-Null
-          Copy-Item release-artifacts\* no-manifest\ -Exclude release-manifest.syrgm1
-          $json = pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/Verify-SyrgridTrust.ps1 -ArtifactsDir no-manifest -JsonOutput
+          Copy-Item release-artifacts\* no-manifest\ -Exclude release-manifest.efm1
+          $json = pwsh -NoProfile -ExecutionPolicy Bypass -File ./tools/Verify-ElkFlashTrust.ps1 -ArtifactsDir no-manifest -JsonOutput
           $exit = $LASTEXITCODE
           $report = ($json -join "`n") | ConvertFrom-Json
-          if ($exit -eq 0 -or $report.overallPassed) { throw "Verifier passed without release-manifest.syrgm1; expected fail-closed." }
+          if ($exit -eq 0 -or $report.overallPassed) { throw "Verifier passed without release-manifest.efm1; expected fail-closed." }
           if ($report.artifactsCheck.signedManifestVerified -ne $false) { throw "signedManifestVerified should be false, got '$($report.artifactsCheck.signedManifestVerified)'." }
-          if (-not (@($report.failures) | Where-Object { $_ -match 'release-manifest\.syrgm1 is missing' })) { throw "Expected a 'release-manifest.syrgm1 is missing' failure, got: $(@($report.failures) -join ' | ')" }
+          if (-not (@($report.failures) | Where-Object { $_ -match 'release-manifest\.efm1 is missing' })) { throw "Expected a 'release-manifest.efm1 is missing' failure, got: $(@($report.failures) -join ' | ')" }
           Write-Host "Missing-manifest negative test PASSED."
           # The verifier's expected non-zero exit is still in $LASTEXITCODE; the Actions pwsh wrapper would re-raise it
           exit 0
@@ -178,11 +178,11 @@ jobs:
           $ErrorActionPreference = 'Stop'
           Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
           function U32([byte[]]$b, [int]$o) { [BitConverter]::ToUInt32($b, $o) }
-          $liteZip = Join-Path $PWD 'release-artifacts/SyrgridLite-Portable-win-x64.zip'
+          $liteZip = Join-Path $PWD 'release-artifacts/ElkFlashLite-Portable-win-x64.zip'
           foreach ($case in @('tampered-code', 'forged-cert-directory')) {
             $dir = Join-Path $PWD "neg-$case"
             New-Item -ItemType Directory -Force -Path $dir | Out-Null
-            $zipPath = Join-Path $dir 'SyrgridLite-Portable-win-x64.zip'
+            $zipPath = Join-Path $dir 'ElkFlashLite-Portable-win-x64.zip'
             Copy-Item $liteZip $zipPath
             $zip = [System.IO.Compression.ZipFile]::Open($zipPath, 'Update')
             try {
@@ -212,9 +212,9 @@ jobs:
               $w = $ne.Open(); $w.Write($b, 0, $b.Length); $w.Dispose()
             } finally { $zip.Dispose() }
             $hash = (Get-FileHash $zipPath -Algorithm SHA256).Hash.ToLowerInvariant()
-            Set-Content -Path (Join-Path $dir 'SHA256SUMS.txt') -Value "$hash  SyrgridLite-Portable-win-x64.zip" -Encoding ascii
+            Set-Content -Path (Join-Path $dir 'SHA256SUMS.txt') -Value "$hash  ElkFlashLite-Portable-win-x64.zip" -Encoding ascii
             foreach ($shell in @('pwsh', 'powershell.exe')) {
-              $json = & $shell -NoProfile -ExecutionPolicy Bypass -File ./tools/Verify-SyrgridTrust.ps1 -ArtifactsDir $dir -AllowMissingSignedManifest -JsonOutput
+              $json = & $shell -NoProfile -ExecutionPolicy Bypass -File ./tools/Verify-ElkFlashTrust.ps1 -ArtifactsDir $dir -AllowMissingSignedManifest -JsonOutput
               $exit = $LASTEXITCODE
               $report = ($json -join "`n") | ConvertFrom-Json
               if ($exit -eq 0 -or $report.overallPassed) { throw "[$case/$shell] verifier passed a $case PenImc_cor3.dll; expected failure." }
@@ -237,11 +237,11 @@ jobs:
 
       - name: Embedded key, docs and website must publish the same fingerprint
         env:
-          WEBSITE_KEY_URL: https://syrgrid.vercel.app/.well-known/syrgrid-release-signing-key.txt
+          WEBSITE_KEY_URL: https://elkflash.com/.well-known/elkflash-release-signing-key.txt
         run: |
           set -euo pipefail
           # SPKI SHA-256 of every PEM public key embedded in the verifier
-          mapfile -t fps < <(python3 -I - tools/Verify-SyrgridTrust.ps1 <<'PY'
+          mapfile -t fps < <(python3 -I - tools/Verify-ElkFlashTrust.ps1 <<'PY'
           import base64, hashlib, re, sys
           text = open(sys.argv[1], encoding="utf-8").read()
           for body in re.findall(r"-----BEGIN PUBLIC KEY-----(.*?)-----END PUBLIC KEY-----", text, re.S):

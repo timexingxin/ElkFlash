@@ -1,10 +1,10 @@
 name: Attach Third-Party Corresponding Source (PawnIO GPL / LGPL)
 
-# Syrgrid Pro redistributes PawnIO (GPL-2.0-or-later) and PawnIO.Modules
+# ElkFlash Pro redistributes PawnIO (GPL-2.0-or-later) and PawnIO.Modules
 # (LGPL-2.1). This workflow builds source archives from the exact upstream
 # commits that match the shipped binaries and attaches them to the release,
 # next to the binaries (GPL-2.0 section 3, "equivalent access ... from the
-# same place"). Update the pins below whenever Syrgrid Pro ships a new
+# same place"). Update the pins below whenever ElkFlash Pro ships a new
 # PawnIO_setup.exe or IntelMSR.bin.
 
 on:
@@ -43,7 +43,7 @@ jobs:
           if [[ ! "$TAG" =~ ^v[0-9]+(\.[0-9]+)*$ ]]; then echo "Unexpected tag '$TAG'"; exit 1; fi
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
-      - name: Skip releases without Syrgrid Pro
+      - name: Skip releases without ElkFlash Pro
         id: pro
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,10 +51,10 @@ jobs:
         run: |
           set -euo pipefail
           assets=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
-          if grep -qxE 'Syrgrid-Portable-win-x64\.zip|Syrgrid-Setup-win-x64\.exe' <<<"$assets"; then
+          if grep -qxE 'ElkFlash-Portable-win-x64\.zip|ElkFlash-Setup-win-x64\.exe' <<<"$assets"; then
             echo "has_pro=true" >> "$GITHUB_OUTPUT"
           else
-            echo "No Syrgrid Pro asset in $TAG; nothing to attach."
+            echo "No ElkFlash Pro asset in $TAG; nothing to attach."
             echo "has_pro=false" >> "$GITHUB_OUTPUT"
           fi
 
