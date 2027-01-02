@@ -13,7 +13,7 @@
 
 <p>
   <a href="https://elkflash.com/"><strong>ElkFlash 官网</strong></a> &nbsp;·&nbsp;
-  <a href="https://github.com/timexingxin/ElkFlash/releases/tag/v2.1.0"><strong>下载 v2.1.0</strong></a> &nbsp;·&nbsp;
+  <a href="https://github.com/timexingxin/ElkFlash/releases/tag/v2.1.1"><strong>下载 v2.1.1</strong></a> &nbsp;·&nbsp;
   <a href="./SECURITY-AND-TRUST.md"><strong>安全与信任披露</strong></a> &nbsp;·&nbsp;
   <a href="./tools/Verify-ElkFlashTrust.ps1"><strong>MIT 静态 PE 审计脚本</strong></a> &nbsp;·&nbsp;
   <a href="./open-specs/lite-safe-tweaks-manifest.json"><strong>公开 Lite 调优清单</strong></a>
@@ -50,7 +50,7 @@
 2. **反作弊政策免责**：ElkFlash 绝不向游戏进程注入 DLL、不 Hook 渲染管线、不读写游戏进程内存，仅调用 Windows 公开用户态调度与官方驱动接口。**但本工具未经任何反作弊厂商（ACE / Vanguard / EAC / BattlEye 等）官方认证或背书**；各厂商策略随时可能变更，使用调度功能的风险由用户自行承担。
 3. **硬件超频与固件风险（仅 Pro）**：CPU 负压/功耗墙、显卡超频与 DDR5 时序调整受个体硅片体质与散热限制，可能导致不稳定、蓝屏或无法开机（需 Clear CMOS 恢复）。所有底层写入均需用户主动操作并留存写前快照。
 4. **合规原则（零改版系统镜像 / 零公共 KMS）**：ElkFlash **不托管、不分发也不担保任何第三方修改版 Windows 镜像**（Pro 重装辅助仅支持微软官方原版指引与用户自备本地 ISO），且**彻底移除所有公共/自定义 KMS 激活与 `/skms` 路径**（前端系统授权面板仅提供只读 Windows SLC 状态查询与官方激活设置入口；Pro 后端仅保留受永久授权防降级护栏保护的本地诊断与可选正版零售/OEM 密钥接口）。
-5. **内部验证范围说明**：当前 `4,821` 项自动化测试与代码复查均为开发团队内部回归验证结果，尚未附带第三方机构审计报告；外人可通过下方 MIT 开源静态 PE 审计脚本、`ProcMon` 与 VirusTotal 独立核验发行包行为。
+5. **内部验证范围说明**：当前 `5,079` 项自动化测试与代码复查均为开发团队内部回归验证结果，尚未附带第三方机构审计报告；外人可通过下方 MIT 开源静态 PE 审计脚本、`ProcMon` 与 VirusTotal 独立核验发行包行为。
 
 ---
 
@@ -74,17 +74,18 @@
 
 ---
 
-## 4. 下载 `v2.1.0` 与离线独立校验
+## 4. 下载 `v2.1.1` 与离线独立校验
 
-> 所有发行包均来自 [GitHub Releases `v2.1.0`](https://github.com/timexingxin/ElkFlash/releases/tag/v2.1.0)，内附 `LICENSE`、`THIRD-PARTY-NOTICES.md`、`SECURITY-AND-TRUST.md`、`SHA256SUMS.txt` 与 `build-provenance.json`。
+> 所有发行包均来自 [GitHub Releases `v2.1.1`](https://github.com/timexingxin/ElkFlash/releases/tag/v2.1.1)，内附 `LICENSE`、`THIRD-PARTY-NOTICES.md`、`SECURITY-AND-TRUST.md`、`SHA256SUMS.txt` 与 `build-provenance.json`。
 
 | 发行资产 | 适用人群 | 大小 | SHA-256 校验值 | 下载直链 |
 | :--- | :--- | :--- | :--- | :--- |
-| **ElkFlash Lite 零内核驱动版** | 绝大多数竞技玩家（免 UAC） | `74.23 MB` | `17f8d720f3f60a4aa3cf1112ca286794f84a80140598cf8c3ca03d237c5b44a4` | [`ElkFlashLite-Portable-win-x64.zip`](https://github.com/timexingxin/ElkFlash/releases/download/v2.1.0/ElkFlashLite-Portable-win-x64.zip) |
-| **ElkFlash Pro 单文件安装包** | 硬件玩家 / 完整工作台 | `195.78 MB` | `9298743338cb505e1a7a2ab472e8414fa4f4c1c98a541b333fd28c97f77f64d0` | [`ElkFlash-Setup-win-x64.exe`](https://github.com/timexingxin/ElkFlash/releases/download/v2.1.0/ElkFlash-Setup-win-x64.exe) |
-| **ElkFlash Pro 绿色免安装版** | U 盘便携 / 免安装体验 | `123.12 MB` | `9ebb4629843ce17b31c1c1823677f6edb5e242046a7428f145e6ef6d0cc76a7a` | [`ElkFlash-Portable-win-x64.zip`](https://github.com/timexingxin/ElkFlash/releases/download/v2.1.0/ElkFlash-Portable-win-x64.zip) |
-| **统一校验清单** | 离线对账 | `289 B` | `1523b615dbe599f27c56a81c5e9184d52d6c6246833f344ad7861536b85cf0a8` | [`SHA256SUMS.txt`](https://github.com/timexingxin/ElkFlash/releases/download/v2.1.0/SHA256SUMS.txt) |
-| **ES256 签名清单** | 防篡改验签 | `712 B` | `cd2e3396fb0f8ae48e5ad7e8ac7f3344022af880de346f56c386acdfd35ff12d` | [`release-manifest.efm1`](https://github.com/timexingxin/ElkFlash/releases/download/v2.1.0/release-manifest.efm1) |
+| **ElkFlash Lite 零内核驱动版** | 绝大多数竞技玩家（免 UAC） | `74.45 MB` | `fe36bfa32519a88d1f74133e64819af85a154ce50fd4538d60e1150fd5f9d39d` | [`ElkFlashLite-Portable-win-x64.zip`](https://github.com/timexingxin/ElkFlash/releases/download/v2.1.1/ElkFlashLite-Portable-win-x64.zip) |
+| **ElkFlash Lite 单文件安装包** | 要开始菜单入口和卸载项（免 UAC） | `143.64 MB` | `39ce4060e0928ba0be3c21e5b49a7b9d534d2a821d2e2760fc6ed2092722720c` | [`ElkFlashLite-Setup-win-x64.exe`](https://github.com/timexingxin/ElkFlash/releases/download/v2.1.1/ElkFlashLite-Setup-win-x64.exe) |
+| **ElkFlash Pro 单文件安装包** | 硬件玩家 / 完整工作台 | `196.78 MB` | `5b0cfbc6c8c3ff274290e076b9de938989c30f8a3aca9c7040537bd505216389` | [`ElkFlash-Setup-win-x64.exe`](https://github.com/timexingxin/ElkFlash/releases/download/v2.1.1/ElkFlash-Setup-win-x64.exe) |
+| **ElkFlash Pro 绿色免安装版** | U 盘便携 / 免安装体验 | `124.09 MB` | `af92965f068776c8e32545d2bb6a09aa67bd8fa80fa172a475849060a4f30411` | [`ElkFlash-Portable-win-x64.zip`](https://github.com/timexingxin/ElkFlash/releases/download/v2.1.1/ElkFlash-Portable-win-x64.zip) |
+| **统一校验清单** | 离线对账 | `386 B` | `3b55d7e5606b308de4e686eab1c1633cea0b2c75d9eb487144d451571feffaa1` | [`SHA256SUMS.txt`](https://github.com/timexingxin/ElkFlash/releases/download/v2.1.1/SHA256SUMS.txt) |
+| **ES256 签名清单** | 防篡改验签 | `845 B` | `bbfc72d6abc21756df235556d3b5b0f211a0e7dce84b842e33a1d967fecd26e2` | [`release-manifest.efm1`](https://github.com/timexingxin/ElkFlash/releases/download/v2.1.1/release-manifest.efm1) |
 
 - **ES256 发布清单验签公钥指纹（SPKI SHA-256，`keyId: elkflash-release-2026-v1`）**：`c75d6031a0ecfc9ce52e96fb21d38bdb03aa4906d456d870fad6b623a5468206`（与官网 [`/.well-known/elkflash-release-signing-key.txt`](https://elkflash.com/.well-known/elkflash-release-signing-key.txt) 及 `Verify-ElkFlashTrust.ps1` 内置公钥一致）
 - **内嵌第三方签名组件固定 SHA-256（执行前均经 `WinVerifyTrust` 核验）**：

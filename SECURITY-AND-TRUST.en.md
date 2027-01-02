@@ -1,8 +1,8 @@
 <p><kbd><a href="./README.en.md">← Back to Home</a></kbd> &nbsp; <a href="./SECURITY-AND-TRUST.md">简体中文</a> · <strong>English</strong></p>
 
-# ElkFlash (v2.1.0) Security Architecture, Privilege Boundaries &amp; Verifiable Trust Disclosure
+# ElkFlash (v2.1.1) Security Architecture, Privilege Boundaries &amp; Verifiable Trust Disclosure
 
-This document provides security auditors, hardware enthusiasts, and everyday gamers with an **honest, verifiable disclosure** of ElkFlash `v2.1.0`'s process isolation model, kernel-driver inventory, administrator privilege boundaries, network behavior, local safety circuit breakers, current Authenticode signing posture, and MIT-licensed open verification tools.
+This document provides security auditors, hardware enthusiasts, and everyday gamers with an **honest, verifiable disclosure** of ElkFlash `v2.1.1`'s process isolation model, kernel-driver inventory, administrator privilege boundaries, network behavior, local safety circuit breakers, current Authenticode signing posture, and MIT-licensed open verification tools.
 
 ---
 
